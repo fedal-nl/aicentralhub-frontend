@@ -14,15 +14,17 @@ interface ToolLogoProps {
 // Deterministic color from the tool name, so the same tool always
 // gets the same fallback color instead of a random one on every render.
 function colorFromName(name: string) {
+  // Tailwind 600/700 shades — each passes 4.5:1 against the white letter
+  // (the previous 500 shades went as low as 2.1:1 for amber).
   const colors = [
-    '#6366F1',
-    '#8B5CF6',
-    '#EC4899',
-    '#F59E0B',
-    '#10B981',
-    '#3B82F6',
-    '#EF4444',
-    '#14B8A6',
+    '#4F46E5',
+    '#7C3AED',
+    '#BE185D',
+    '#B45309',
+    '#047857',
+    '#2563EB',
+    '#DC2626',
+    '#0F766E',
   ]
   const hash = name.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0)
   return colors[hash % colors.length]

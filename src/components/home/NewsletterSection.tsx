@@ -80,14 +80,15 @@ export default function NewsletterSection() {
               size="small"
               sx={{
                 fontWeight: 600,
-                background: (theme) => `${theme.palette.primary.main}11`,
-                color: 'primary.main',
-                border: (theme) => `1px solid ${theme.palette.primary.main}44`,
+                background: (theme) => `${theme.customColors.lightAccent}11`,
+                color: (theme) => theme.customColors.lightAccent,
+                border: (theme) => `1px solid ${theme.customColors.lightAccent}44`,
                 mb: 2,
               }}
             />
             <Typography
               variant="h4"
+              component="h2"
               sx={{
                 fontWeight: 800,
                 color: (theme) => theme.customColors.lightText,
@@ -111,14 +112,25 @@ export default function NewsletterSection() {
           {submitted ? (
             <Stack spacing={1} sx={{ alignItems: 'center' }}>
               <CheckCircleOutlineIcon
-                sx={{ fontSize: 40, color: 'primary.main' }}
+                sx={{
+                  fontSize: 40,
+                  color: (theme) => theme.customColors.lightAccent,
+                }}
               />
               <Typography
                 variant="h6"
-                sx={{ fontWeight: 700, color: 'text.primary' }}>
+                component="p"
+                sx={{
+                  fontWeight: 700,
+                  color: (theme) => theme.customColors.lightText,
+                }}>
                 You&apos;re subscribed!
               </Typography>
-              <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+              <Typography
+                variant="body2"
+                sx={{
+                  color: (theme) => theme.customColors.lightTextSecondary,
+                }}>
                 We&apos;ll be in touch with the best new AI tools every week.
               </Typography>
             </Stack>
@@ -139,6 +151,9 @@ export default function NewsletterSection() {
                 size="small"
                 error={!!error}
                 helperText={error}
+                slotProps={{
+                  htmlInput: { 'aria-label': 'Email address' },
+                }}
                 sx={{
                   '& .MuiOutlinedInput-root': {
                     borderRadius: '10px',

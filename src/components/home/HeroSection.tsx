@@ -114,8 +114,7 @@ export default function HeroSection({ toolCountLabel }: HeroSectionProps) {
             icon={<AutoAwesomeIcon sx={{ fontSize: 16 }} />}
             label="The largest free AI tools directory"
             sx={{
-              background: (theme) =>
-                `rgba(${theme.palette.primary.main}, 0.08)`,
+              background: (theme) => `${theme.palette.primary.main}14`,
               border: (theme) => `1px solid ${theme.palette.primary.main}44`,
               color: 'primary.main',
 
@@ -125,11 +124,12 @@ export default function HeroSection({ toolCountLabel }: HeroSectionProps) {
             }}
           />
 
-          {/* Headline */}
-          <Box>
-            <Typography
-              variant="h1"
+          {/* Headline — one <h1>, two visual lines */}
+          <Typography variant="h1" sx={{ m: 0 }}>
+            <Box
+              component="span"
               sx={{
+                display: 'block',
                 fontWeight: 800,
                 fontSize: { xs: '2rem', md: '3rem', lg: '3.8rem' },
                 lineHeight: 1.1,
@@ -138,10 +138,11 @@ export default function HeroSection({ toolCountLabel }: HeroSectionProps) {
                 mb: 1,
               }}>
               Discover the Best
-            </Typography>
-            <Typography
-              variant="h1"
+            </Box>
+            <Box
+              component="span"
               sx={{
+                display: 'block',
                 fontWeight: 800,
                 fontSize: { xs: '2.8rem', md: '4.5rem', lg: '5.5rem' },
                 lineHeight: 1.1,
@@ -153,12 +154,13 @@ export default function HeroSection({ toolCountLabel }: HeroSectionProps) {
                 backgroundClip: 'text',
               }}>
               AI Tools in One Place
-            </Typography>
-          </Box>
+            </Box>
+          </Typography>
 
           {/* Subtext */}
           <Typography
             variant="h6"
+            component="p"
             sx={{
               color: 'text.secondary',
 
@@ -200,6 +202,7 @@ export default function HeroSection({ toolCountLabel }: HeroSectionProps) {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
+              slotProps={{ input: { 'aria-label': 'Search AI tools' } }}
               sx={{
                 fontSize: '1rem',
                 color: 'text.primary',
@@ -208,6 +211,7 @@ export default function HeroSection({ toolCountLabel }: HeroSectionProps) {
             />
             {query && (
               <IconButton
+                aria-label="Clear search"
                 onClick={() => setQuery('')}
                 size="small"
                 sx={{
@@ -219,6 +223,7 @@ export default function HeroSection({ toolCountLabel }: HeroSectionProps) {
               </IconButton>
             )}
             <IconButton
+              aria-label="Search"
               onClick={handleSearch}
               sx={{
                 background: (theme) =>
@@ -283,6 +288,7 @@ export default function HeroSection({ toolCountLabel }: HeroSectionProps) {
               <Box key={stat.label} sx={{ textAlign: 'center' }}>
                 <Typography
                   variant="h4"
+                  component="p"
                   sx={{
                     fontWeight: 800,
                     background: (theme) =>

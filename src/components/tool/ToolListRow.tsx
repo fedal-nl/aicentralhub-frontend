@@ -17,6 +17,8 @@ interface ToolListRowProps {
   index?: number
   isNew?: boolean
   secondaryLabel?: string
+  // h2 on listing pages; h3 where the row sits under a section <h2>
+  headingComponent?: 'h2' | 'h3'
 }
 
 export default function ToolListRow({
@@ -24,6 +26,7 @@ export default function ToolListRow({
   index,
   isNew = false,
   secondaryLabel,
+  headingComponent = 'h2',
 }: ToolListRowProps) {
   const dateLabel = isNew ? formatRelativeDate(tool.approvalDate) : null
 
@@ -43,14 +46,16 @@ export default function ToolListRow({
           <Typography
             variant="h6"
             component="span"
+            aria-hidden="true"
+            data-rank={String(index + 1).padStart(2, '0')}
             sx={{
               fontWeight: 800,
               color: (theme) => theme.customColors.lightBorder,
               minWidth: 32,
               fontSize: '1.2rem',
-            }}>
-            {String(index + 1).padStart(2, '0')}
-          </Typography>
+              '&::before': { content: 'attr(data-rank)' },
+            }}
+          />
         )}
         <ToolLogo logo={tool.logo} name={tool.name} size={44} />
         <Box sx={{ flex: 1 }}>
@@ -60,7 +65,7 @@ export default function ToolListRow({
             sx={{ alignItems: 'center', mb: 0.5, flexWrap: 'wrap' }}>
             <Typography
               variant="subtitle1"
-              component="h2"
+              component={headingComponent}
               sx={{
                 fontWeight: 700,
                 color: (theme) => theme.customColors.lightText,
@@ -124,6 +129,7 @@ export default function ToolListRow({
         <Button
           component={Link}
           href={`/tool/${tool.slug}`}
+          aria-label={`${tool.name} details`}
           variant="outlined"
           size="small"
           fullWidth
@@ -143,6 +149,7 @@ export default function ToolListRow({
         <Button
           component="a"
           href={addUtmParams(tool.url)}
+          aria-label={`Visit ${tool.name} (opens in a new tab)`}
           target="_blank"
           rel="noopener noreferrer"
           variant="contained"

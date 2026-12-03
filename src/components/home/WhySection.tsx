@@ -55,7 +55,7 @@ export default function WhySection({ toolCountLabel }: WhySectionProps) {
           <Typography
             variant="overline"
             sx={{
-              color: 'primary.main',
+              color: (theme) => theme.customColors.lightAccent,
               fontWeight: 700,
               letterSpacing: '0.15em',
             }}>
@@ -63,6 +63,7 @@ export default function WhySection({ toolCountLabel }: WhySectionProps) {
           </Typography>
           <Typography
             variant="h4"
+            component="h2"
             sx={{
               fontWeight: 800,
               color: (theme) => theme.customColors.lightText,
@@ -122,6 +123,7 @@ export default function WhySection({ toolCountLabel }: WhySectionProps) {
                 </Box>
                 <Typography
                   variant="h6"
+                  component="h3"
                   sx={{
                     fontWeight: 700,
                     color: (theme) => theme.customColors.lightText,

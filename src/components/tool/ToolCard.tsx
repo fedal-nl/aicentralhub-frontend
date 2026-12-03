@@ -21,9 +21,15 @@ import ToolLogo from './ToolLogo'
 interface ToolCardProps {
   tool: Tool
   topPick?: boolean
+  // h2 on listing pages; h3 where the card sits under a section <h2>
+  headingComponent?: 'h2' | 'h3'
 }
 
-export default function ToolCard({ tool, topPick = false }: ToolCardProps) {
+export default function ToolCard({
+  tool,
+  topPick = false,
+  headingComponent = 'h2',
+}: ToolCardProps) {
   return (
     <Card
       sx={{
@@ -102,7 +108,7 @@ export default function ToolCard({ tool, topPick = false }: ToolCardProps) {
               <ToolLogo logo={tool.logo} name={tool.name} size={36} />
               <Typography
                 variant="h6"
-                component="h2"
+                component={headingComponent}
                 sx={{
                   fontWeight: 700,
                   color: (theme) => theme.customColors.lightText,
@@ -128,6 +134,7 @@ export default function ToolCard({ tool, topPick = false }: ToolCardProps) {
             <Button
               component={Link}
               href={`/tool/${tool.slug}`}
+              aria-label={`${tool.name} details`}
               variant="outlined"
               size="small"
               fullWidth
@@ -146,6 +153,7 @@ export default function ToolCard({ tool, topPick = false }: ToolCardProps) {
             <Button
               component="a"
               href={addUtmParams(tool.url)}
+              aria-label={`Visit ${tool.name} (opens in a new tab)`}
               target="_blank"
               rel="noopener noreferrer"
               variant="contained"
