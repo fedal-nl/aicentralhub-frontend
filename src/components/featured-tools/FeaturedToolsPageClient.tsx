@@ -1,33 +1,18 @@
 'use client'
 
-import { useState, useEffect } from 'react'
 import { Box, Container, Typography, Grid, Chip, Stack } from '@mui/material'
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome'
 import { Tool } from '@/types/tool'
-import FeaturedToolsSkeleton from '@/components/skeletons/FeaturedToolsSkeleton'
 import ToolCard from '@/components/tool/ToolCard'
 
-export default function FeaturedToolsPageClient() {
-  const [tools, setTools] = useState<Tool[]>([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(false)
+interface FeaturedToolsPageClientProps {
+  // null = the server-side fetch failed
+  tools: Tool[] | null
+}
 
-  useEffect(() => {
-    const fetchFeatured = async () => {
-      try {
-        const res = await fetch('/api/tools-proxy?featured=true&page_size=12')
-        if (!res.ok) throw new Error('Failed to fetch')
-        const data = await res.json()
-        setTools(data.results ?? data)
-      } catch {
-        setError(true)
-      } finally {
-        setLoading(false)
-      }
-    }
-    fetchFeatured()
-  }, [])
-
+export default function FeaturedToolsPageClient({
+  tools,
+}: FeaturedToolsPageClientProps) {
   return (
     <Box
       sx={{
@@ -88,9 +73,7 @@ export default function FeaturedToolsPageClient() {
       </Box>
 
       <Container maxWidth="xl" sx={{ py: 8 }}>
-        {loading ? (
-          <FeaturedToolsSkeleton count={12} />
-        ) : error ? (
+        {tools === null ? (
           <Typography
             variant="body2"
             sx={{
