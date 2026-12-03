@@ -1,34 +1,17 @@
 'use client'
 
-import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { Box, Container, Typography, Button, Stack } from '@mui/material'
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward'
 import { Tool } from '@/types/tool'
-import FeaturedToolsSkeleton from '@/components/skeletons/FeaturedToolsSkeleton'
 import ToolCard from '@/components/tool/ToolCard'
 
-export default function FeaturedTools() {
-  const [tools, setTools] = useState<Tool[]>([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(false)
+interface FeaturedToolsProps {
+  // null = the server-side fetch failed
+  tools: Tool[] | null
+}
 
-  useEffect(() => {
-    const fetchFeatured = async () => {
-      try {
-        const res = await fetch('/api/tools-proxy?featured=true&page_size=12')
-        if (!res.ok) throw new Error('Failed to fetch')
-        const data = await res.json()
-        setTools(data.results ?? data)
-      } catch {
-        setError(true)
-      } finally {
-        setLoading(false)
-      }
-    }
-    fetchFeatured()
-  }, [])
-
+export default function FeaturedTools({ tools }: FeaturedToolsProps) {
   return (
     <Box sx={{ py: 10, background: (theme) => theme.customColors.lightBgAlt }}>
       <Container maxWidth="xl">
@@ -43,7 +26,7 @@ export default function FeaturedTools() {
             <Typography
               variant="overline"
               sx={{
-                color: 'primary.main',
+                color: (theme) => theme.customColors.lightAccent,
                 fontWeight: 700,
                 letterSpacing: '0.15em',
               }}>
@@ -51,6 +34,7 @@ export default function FeaturedTools() {
             </Typography>
             <Typography
               variant="h4"
+              component="h2"
               sx={{
                 fontWeight: 800,
                 color: (theme) => theme.customColors.lightText,
@@ -64,19 +48,17 @@ export default function FeaturedTools() {
             href="/ai-tools"
             endIcon={<ArrowForwardIcon />}
             sx={{
-              color: 'primary.main',
+              color: (theme) => theme.customColors.lightAccent,
               mt: { xs: 2, sm: 0 },
               '&:hover': {
-                background: (theme) => `${theme.palette.primary.main}11`,
+                background: (theme) => `${theme.customColors.lightAccent}11`,
               },
             }}>
             View all tools
           </Button>
         </Stack>
 
-        {loading ? (
-          <FeaturedToolsSkeleton count={6} />
-        ) : error ? (
+        {tools === null ? (
           <Typography
             variant="body2"
             sx={{
@@ -111,7 +93,7 @@ export default function FeaturedTools() {
               <Box
                 key={tool.id}
                 sx={{ minWidth: 260, maxWidth: 260, flexShrink: 0 }}>
-                <ToolCard tool={tool} />
+                <ToolCard tool={tool} headingComponent="h3" />
               </Box>
             ))}
           </Box>

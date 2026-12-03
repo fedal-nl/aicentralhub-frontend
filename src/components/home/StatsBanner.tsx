@@ -58,6 +58,7 @@ export default function StatsBanner({ toolCountLabel }: StatsBannerProps) {
               <Box>
                 <Typography
                   variant="h5"
+                  component="p"
                   sx={{
                     fontWeight: 800,
                     color: 'text.primary',

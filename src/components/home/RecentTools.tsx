@@ -1,6 +1,5 @@
 'use client'
 
-import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import {
   Box,
@@ -12,32 +11,14 @@ import {
 } from '@mui/material'
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward'
 import { Tool } from '@/types/tool'
-import ToolListSkeleton from '@/components/skeletons/ToolListSkeleton'
 import ToolListRow from '@/components/tool/ToolListRow'
 
-export default function RecentTools() {
-  const [tools, setTools] = useState<Tool[]>([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(false)
+interface RecentToolsProps {
+  // null = the server-side fetch failed
+  tools: Tool[] | null
+}
 
-  useEffect(() => {
-    const fetchRecent = async () => {
-      try {
-        const res = await fetch(
-          '/api/tools-proxy?page_size=8&sort=-approval_date',
-        )
-        if (!res.ok) throw new Error('Failed to fetch')
-        const data = await res.json()
-        setTools(data.results ?? data)
-      } catch {
-        setError(true)
-      } finally {
-        setLoading(false)
-      }
-    }
-    fetchRecent()
-  }, [])
-
+export default function RecentTools({ tools }: RecentToolsProps) {
   return (
     <Box
       sx={{
@@ -58,7 +39,7 @@ export default function RecentTools() {
             <Typography
               variant="overline"
               sx={{
-                color: 'primary.main',
+                color: (theme) => theme.customColors.lightAccent,
                 fontWeight: 700,
                 letterSpacing: '0.15em',
               }}>
@@ -66,6 +47,7 @@ export default function RecentTools() {
             </Typography>
             <Typography
               variant="h4"
+              component="h2"
               sx={{
                 fontWeight: 800,
                 color: (theme) => theme.customColors.lightText,
@@ -79,19 +61,17 @@ export default function RecentTools() {
             href="/ai-tools"
             endIcon={<ArrowForwardIcon />}
             sx={{
-              color: 'primary.main',
+              color: (theme) => theme.customColors.lightAccent,
               mt: { xs: 2, sm: 0 },
               '&:hover': {
-                background: (theme) => `${theme.palette.primary.main}11`,
+                background: (theme) => `${theme.customColors.lightAccent}11`,
               },
             }}>
             View all tools
           </Button>
         </Stack>
 
-        {loading ? (
-          <ToolListSkeleton count={8} />
-        ) : error ? (
+        {tools === null ? (
           <Typography
             variant="body2"
             sx={{
@@ -128,6 +108,7 @@ export default function RecentTools() {
                   index={index}
                   isNew
                   secondaryLabel={tool.subcategory}
+                  headingComponent="h3"
                 />
                 {index < tools.length - 1 && (
                   <Divider

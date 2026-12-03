@@ -1,6 +1,5 @@
 'use client'
 
-import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import {
   Box,
@@ -17,26 +16,13 @@ import ArrowForwardIcon from '@mui/icons-material/ArrowForward'
 import { Category } from '@/types/tool'
 import GridViewIcon from '@mui/icons-material/GridView'
 
-export default function CategoriesGrid() {
-  const [categories, setCategories] = useState<Category[]>([])
-  const [loading, setLoading] = useState(true)
+interface CategoriesGridProps {
+  // null = the server-side fetch failed; the section is hidden, as before
+  categories: Category[] | null
+}
 
-  useEffect(() => {
-    const fetchCategories = async () => {
-      try {
-        const res = await fetch('/api/categories')
-        const data = await res.json()
-        setCategories(Array.isArray(data) ? data : (data.results ?? []))
-      } catch {
-        // silently fail
-      } finally {
-        setLoading(false)
-      }
-    }
-    fetchCategories()
-  }, [])
-
-  if (loading || categories.length === 0) return null
+export default function CategoriesGrid({ categories }: CategoriesGridProps) {
+  if (!categories || categories.length === 0) return null
 
   return (
     <Box sx={{ py: 10, background: (theme) => theme.customColors.lightBg }}>
@@ -52,7 +38,7 @@ export default function CategoriesGrid() {
             <Typography
               variant="overline"
               sx={{
-                color: 'primary.main',
+                color: (theme) => theme.customColors.lightAccent,
                 fontWeight: 700,
                 letterSpacing: '0.15em',
               }}>
@@ -60,6 +46,7 @@ export default function CategoriesGrid() {
             </Typography>
             <Typography
               variant="h4"
+              component="h2"
               sx={{
                 fontWeight: 800,
                 color: (theme) => theme.customColors.lightText,
@@ -73,10 +60,10 @@ export default function CategoriesGrid() {
             href="/categories"
             endIcon={<ArrowForwardIcon />}
             sx={{
-              color: 'primary.main',
+              color: (theme) => theme.customColors.lightAccent,
               mt: { xs: 2, sm: 0 },
               '&:hover': {
-                background: (theme) => `${theme.palette.primary.main}11`,
+                background: (theme) => `${theme.customColors.lightAccent}11`,
               },
             }}>
             View all categories
@@ -130,6 +117,7 @@ export default function CategoriesGrid() {
                   </Box>
                   <Typography
                     variant="subtitle2"
+                    component="h3"
                     sx={{
                       fontWeight: 700,
                       color: (theme) => theme.customColors.lightText,
@@ -143,10 +131,10 @@ export default function CategoriesGrid() {
                     sx={{
                       fontSize: '0.75rem',
                       fontWeight: 600,
-                      background: (theme) => `${theme.palette.primary.main}11`,
-                      color: 'primary.main',
+                      background: (theme) => `${theme.customColors.lightAccent}11`,
+                      color: (theme) => theme.customColors.lightAccent,
                       border: (theme) =>
-                        `1px solid ${theme.palette.primary.main}33`,
+                        `1px solid ${theme.customColors.lightAccent}33`,
                     }}
                   />
                 </CardContent>
