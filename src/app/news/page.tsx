@@ -24,6 +24,12 @@ const NEWS_SOURCES = [
   { slug: 'arstechnica-ai-feed', name: 'Ars Technica AI' },
 ]
 
+// How many days back to look for a scrape. Matches the 7-day article filter
+// below, so one or more missed scrape runs don't empty the page (it went
+// blank on 2026-12-01 when the backend last scraped on 11-28 and we only
+// looked back 3 days).
+const MAX_LOOKBACK_DAYS = 7
+
 const getDateString = (daysAgo: number = 0): string => {
   const date = new Date()
   date.setDate(date.getDate() - daysAgo)
@@ -41,10 +47,10 @@ export default async function NewsPage() {
           'X-API-Key': API_KEY,
         }
 
-        // Try today, yesterday, 2 days ago, 3 days ago
-        // Use first successful response
+        // Try today, then each previous day up to MAX_LOOKBACK_DAYS;
+        // use the first successful response
         let data = null
-        for (const daysAgo of [0, 1, 2, 3]) {
+        for (let daysAgo = 0; daysAgo <= MAX_LOOKBACK_DAYS; daysAgo++) {
           const res = await fetch(
             `${BASE_URL}/api/scraped-pages/${source.slug}/?date=${getDateString(daysAgo)}&scraped_type=content`,
             { headers, next: { revalidate: 3600 } },

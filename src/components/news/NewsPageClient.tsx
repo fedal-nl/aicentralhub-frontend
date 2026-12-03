@@ -28,12 +28,14 @@ interface Props {
 const INITIAL_COUNT = 24
 const LOAD_MORE_COUNT = 24
 
+// Darker brand shades so the source name passes 4.5:1 on white (WCAG AA).
+// Originals: techcrunch #00a2ff, the-verge #FF6B35, mit #00B894, decoder #ca7b0e
 const SOURCE_COLORS: Record<string, string> = {
-  techcrunch: '#00a2ff',
+  techcrunch: '#0070B8',
   venturebeat: '#7B2FFF',
-  'the-verge': '#FF6B35',
-  'mit-tech-review': '#00B894',
-  'the-decoder': '#ca7b0e',
+  'the-verge': '#C2410C',
+  'mit-tech-review': '#047857',
+  'the-decoder': '#A05A00',
   'ars-technica-ai': '#8a427d',
 }
 
@@ -87,14 +89,15 @@ function SourceLabel({
           SOURCE_FAVICONS[source] ??
           `https://www.google.com/s2/favicons?domain=${source}.com&sz=32`
         }
-        alt={sourceName}
+        alt=""
         sx={{ width: 16, height: 16, borderRadius: '3px' }}
       />
       <Typography
         variant="caption"
         sx={{
           fontWeight: 700,
-          color: SOURCE_COLORS[source] ?? '#00D4FF',
+          color: (theme) =>
+            SOURCE_COLORS[source] ?? theme.customColors.lightAccent,
           fontSize: '1rem',
         }}>
         {sourceName}
