@@ -34,16 +34,23 @@ function mapTool(tool: BackendTool): Tool {
   }
 }
 
-export async function getTools(params?: {
-  search?: string
-  category?: string
-  subcategory?: string
-  pricing?: string
-  featured?: boolean
-  sort?: string
-  page?: number
-  page_size?: number
-}) {
+export async function getTools(
+  params?: {
+    search?: string
+    category?: string
+    subcategory?: string
+    pricing?: string
+    featured?: boolean
+    sort?: string
+    page?: number
+    page_size?: number
+  },
+  options?: {
+    // Data-cache window in seconds. Default 1h; callers that need fresher
+    // data (e.g. the homepage "Recently Added" list) can pass a shorter one.
+    revalidate?: number
+  },
+) {
   const query = new URLSearchParams()
   if (params?.search) query.set('search', params.search)
   if (params?.category) query.set('category', params.category)
@@ -57,7 +64,7 @@ export async function getTools(params?: {
 
   const res = await fetch(`${BASE_URL}/api/tools/?${query.toString()}`, {
     headers,
-    next: { revalidate: 3600 }, // 5 min → 1 hour
+    next: { revalidate: options?.revalidate ?? 3600 }, // 5 min → 1 hour
   })
 
   if (!res.ok) throw new Error(`Failed to fetch tools: ${res.status}`)

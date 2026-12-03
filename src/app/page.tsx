@@ -12,9 +12,17 @@ import NewsletterSection from '@/components/home/NewsletterSection'
 // Featured, recent and category data used to be fetched client-side after
 // hydration (three extra round trips through the API proxy, skeletons, then
 // a full re-render). Fetching here puts the content in the initial HTML and
-// lets the page be served from the ISR cache. 1h matches getTools /
-// getCategories' own revalidate window.
-export const revalidate = 3600
+// lets the page be served from the ISR cache.
+//
+// 5 min (was 1h) so newly approved tools show up in "Recently Added"
+// quickly: with 1h here plus getTools' own 1h data cache, a new approval
+// could take ~2h to appear. Featured tools and categories keep their 1h
+// data cache, so a rebuild only re-fetches the 8 recent tools.
+// TODO: once the backend's approval webhook (/api/notify-submission) exists,
+// call revalidatePath('/') there and raise this back to 3600.
+export const revalidate = 300
+
+const RECENT_TOOLS_REVALIDATE = 300
 
 export default async function HomePage() {
   const [count, featured, recent, categories] = await Promise.all([
@@ -22,7 +30,10 @@ export default async function HomePage() {
     getTools({ featured: true, page_size: 12 })
       .then((d) => d.results)
       .catch(() => null),
-    getTools({ page_size: 8, sort: '-approval_date' })
+    getTools(
+      { page_size: 8, sort: '-approval_date' },
+      { revalidate: RECENT_TOOLS_REVALIDATE },
+    )
       .then((d) => d.results)
       .catch(() => null),
     getCategories().catch(() => null),
