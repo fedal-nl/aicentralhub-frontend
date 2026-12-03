@@ -139,7 +139,7 @@ export default function NewsPageClient({ articles }: Props) {
           <Typography
             variant="overline"
             sx={{
-              color: 'primary.main',
+              color: (theme) => theme.customColors.lightAccent,
               fontWeight: 700,
               letterSpacing: '0.15em',
             }}>
@@ -147,6 +147,7 @@ export default function NewsPageClient({ articles }: Props) {
           </Typography>
           <Typography
             variant="h3"
+            component="h1"
             sx={{
               fontWeight: 800,
               color: (theme) => theme.customColors.lightText,
@@ -213,20 +214,20 @@ export default function NewsPageClient({ articles }: Props) {
                     cursor: 'pointer',
                     background:
                       activeSource === source
-                        ? (theme) => `${theme.palette.primary.main}22`
+                        ? (theme) => `${theme.customColors.lightAccent}22`
                         : (theme) => theme.customColors.lightChipBg,
                     color:
                       activeSource === source
-                        ? 'primary.main'
+                        ? (theme) => theme.customColors.lightAccent
                         : (theme) => theme.customColors.lightTextSecondary,
                     border:
                       activeSource === source
-                        ? (theme) => `1px solid ${theme.palette.primary.main}66`
+                        ? (theme) => `1px solid ${theme.customColors.lightAccent}66`
                         : (theme) =>
                             `1px solid ${theme.customColors.lightBorder}`,
                     '&:hover': {
-                      background: (theme) => `${theme.palette.primary.main}11`,
-                      color: 'primary.main',
+                      background: (theme) => `${theme.customColors.lightAccent}11`,
+                      color: (theme) => theme.customColors.lightAccent,
                     },
                   }}
                 />
@@ -273,15 +274,15 @@ export default function NewsPageClient({ articles }: Props) {
                     color: (theme) => theme.customColors.lightTextSecondary,
                     px: 1.5,
                     '&.Mui-selected': {
-                      background: (theme) => `${theme.palette.primary.main}22`,
-                      color: 'primary.main',
+                      background: (theme) => `${theme.customColors.lightAccent}22`,
+                      color: (theme) => theme.customColors.lightAccent,
                     },
                   },
                 }}>
-                <ToggleButton value="grid">
+                <ToggleButton value="grid" aria-label="Grid view">
                   <GridViewIcon fontSize="small" />
                 </ToggleButton>
-                <ToggleButton value="list">
+                <ToggleButton value="list" aria-label="List view">
                   <ViewListIcon fontSize="small" />
                 </ToggleButton>
               </ToggleButtonGroup>
@@ -357,6 +358,7 @@ export default function NewsPageClient({ articles }: Props) {
 
                         <Typography
                           variant="subtitle1"
+                          component="h2"
                           sx={{
                             fontWeight: 700,
                             color: (theme) => theme.customColors.lightText,
@@ -422,7 +424,7 @@ export default function NewsPageClient({ articles }: Props) {
                           sx={{
                             alignSelf: 'flex-start',
                             fontWeight: 600,
-                            color: 'primary.main',
+                            color: (theme) => theme.customColors.lightAccent,
                             p: 0,
                             '&:hover': {
                               background: 'transparent',
@@ -453,9 +455,9 @@ export default function NewsPageClient({ articles }: Props) {
                     borderColor: (theme) => theme.customColors.lightBorder,
                     color: (theme) => theme.customColors.lightText,
                     '&:hover': {
-                      borderColor: 'primary.main',
-                      color: 'primary.main',
-                      background: (theme) => `${theme.palette.primary.main}11`,
+                      borderColor: (theme) => theme.customColors.lightAccent,
+                      color: (theme) => theme.customColors.lightAccent,
+                      background: (theme) => `${theme.customColors.lightAccent}11`,
                     },
                   }}>
                   Load more ({filtered.length - visibleCount} remaining)
@@ -527,6 +529,7 @@ export default function NewsPageClient({ articles }: Props) {
 
                       <Typography
                         variant="subtitle1"
+                        component="h2"
                         sx={{
                           fontWeight: 700,
                           color: (theme) => theme.customColors.lightText,
@@ -604,9 +607,9 @@ export default function NewsPageClient({ articles }: Props) {
                     borderColor: (theme) => theme.customColors.lightBorder,
                     color: (theme) => theme.customColors.lightText,
                     '&:hover': {
-                      borderColor: 'primary.main',
-                      color: 'primary.main',
-                      background: (theme) => `${theme.palette.primary.main}11`,
+                      borderColor: (theme) => theme.customColors.lightAccent,
+                      color: (theme) => theme.customColors.lightAccent,
+                      background: (theme) => `${theme.customColors.lightAccent}11`,
                     },
                   }}>
                   Load more ({filtered.length - visibleCount} remaining)
