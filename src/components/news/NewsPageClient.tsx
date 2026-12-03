@@ -193,7 +193,7 @@ export default function NewsPageClient({ articles }: Props) {
                               .replace(/&/g, '')
                           ]
                         }
-                        alt={source}
+                        alt=""
                         sx={{
                           width: 14,
                           height: 14,
@@ -214,7 +214,7 @@ export default function NewsPageClient({ articles }: Props) {
                     cursor: 'pointer',
                     background:
                       activeSource === source
-                        ? (theme) => `${theme.customColors.lightAccent}22`
+                        ? (theme) => `${theme.customColors.lightAccent}14`
                         : (theme) => theme.customColors.lightChipBg,
                     color:
                       activeSource === source
