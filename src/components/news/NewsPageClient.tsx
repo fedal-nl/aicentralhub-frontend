@@ -62,12 +62,16 @@ const SOURCES = [
   'Ars Technica AI',
 ]
 
+// Fixed timezone so the server (UTC) and the visitor's browser format the
+// same date. Without it, articles published near midnight render a different
+// day on each side, causing a hydration mismatch (React error #418).
 function formatDate(dateStr: string): string {
   try {
     return new Date(dateStr).toLocaleDateString('en-GB', {
       day: 'numeric',
       month: 'short',
       year: 'numeric',
+      timeZone: 'UTC',
     })
   } catch {
     return dateStr
