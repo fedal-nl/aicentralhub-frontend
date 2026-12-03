@@ -69,12 +69,15 @@ export default function AuthPageLayout({
           {/* Logo */}
           <Link href="/">
             <Image
-              src="/assets/ai-centralhub-logo-dark-version.png"
+              src="/assets/ai-centralhub-logo-dark-660.webp"
               alt="AI CentralHub"
               width={220}
               height={55}
               style={{ objectFit: 'contain' }}
               priority
+              // Pre-sized 660px WebP (13 KB): serve the static file directly so it's
+              // cacheable by Cloudflare instead of going through /_next/image
+              unoptimized
             />
           </Link>
 
