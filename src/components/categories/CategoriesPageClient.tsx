@@ -38,7 +38,7 @@ export default function CategoriesPageClient({ categories }: Props) {
           <Typography
             variant="overline"
             sx={{
-              color: 'primary.main',
+              color: (theme) => theme.customColors.lightAccent,
               fontWeight: 700,
               letterSpacing: '0.15em',
             }}>
@@ -46,6 +46,7 @@ export default function CategoriesPageClient({ categories }: Props) {
           </Typography>
           <Typography
             variant="h3"
+            component="h1"
             sx={{
               fontWeight: 800,
               color: (theme) => theme.customColors.lightText,
@@ -100,9 +101,9 @@ export default function CategoriesPageClient({ categories }: Props) {
                       'transform 0.2s, border-color 0.2s, box-shadow 0.2s',
                     '&:hover': {
                       transform: 'translateY(-4px)',
-                      borderColor: (theme) => theme.palette.primary.main,
+                      borderColor: (theme) => theme.customColors.lightAccent,
                       boxShadow: (theme) =>
-                        `0 8px 32px ${theme.palette.primary.main}22`,
+                        `0 8px 32px ${theme.customColors.lightAccent}22`,
                     },
                   }}>
                   <CardContent sx={{ p: 3 }}>
@@ -112,9 +113,9 @@ export default function CategoriesPageClient({ categories }: Props) {
                         height: 56,
                         borderRadius: '14px',
                         background: (theme) =>
-                          `${theme.palette.primary.main}11`,
+                          `${theme.customColors.lightAccent}11`,
                         border: (theme) =>
-                          `1px solid ${theme.palette.primary.main}22`,
+                          `1px solid ${theme.customColors.lightAccent}22`,
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
@@ -132,6 +133,7 @@ export default function CategoriesPageClient({ categories }: Props) {
                         }}>
                         <Typography
                           variant="h6"
+                          component="h2"
                           sx={{
                             fontWeight: 700,
                             color: (theme) => theme.customColors.lightText,
@@ -148,10 +150,10 @@ export default function CategoriesPageClient({ categories }: Props) {
                             sx={{
                               fontWeight: 600,
                               background: (theme) =>
-                                `${theme.palette.primary.main}11`,
-                              color: 'primary.main',
+                                `${theme.customColors.lightAccent}11`,
+                              color: (theme) => theme.customColors.lightAccent,
                               border: (theme) =>
-                                `1px solid ${theme.palette.primary.main}44`,
+                                `1px solid ${theme.customColors.lightAccent}44`,
                             }}
                           />
                         </Stack>
@@ -193,10 +195,10 @@ export default function CategoriesPageClient({ categories }: Props) {
 
                       <Stack
                         direction="row"
-                        sx={{ alignItems: 'center', color: 'primary.main' }}>
+                        sx={{ alignItems: 'center', color: (theme) => theme.customColors.lightAccent }}>
                         <Typography
                           variant="body2"
-                          sx={{ fontWeight: 600, color: 'primary.main' }}>
+                          sx={{ fontWeight: 600, color: (theme) => theme.customColors.lightAccent }}>
                           Browse {cat.name}
                         </Typography>
                         <ArrowForwardIcon sx={{ fontSize: 16, ml: 0.5 }} />

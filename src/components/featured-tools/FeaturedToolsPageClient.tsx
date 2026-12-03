@@ -48,16 +48,16 @@ export default function FeaturedToolsPageClient() {
               label="Hand-picked by the team"
               sx={{
                 fontWeight: 600,
-                background: (theme) => `${theme.palette.primary.main}11`,
-                border: (theme) => `1px solid ${theme.palette.primary.main}44`,
-                color: 'primary.main',
+                background: (theme) => `${theme.customColors.lightAccent}11`,
+                border: (theme) => `1px solid ${theme.customColors.lightAccent}44`,
+                color: (theme) => theme.customColors.lightAccent,
                 px: 1,
               }}
             />
             <Typography
               variant="overline"
               sx={{
-                color: 'primary.main',
+                color: (theme) => theme.customColors.lightAccent,
                 fontWeight: 700,
                 letterSpacing: '0.15em',
               }}>
@@ -65,6 +65,7 @@ export default function FeaturedToolsPageClient() {
             </Typography>
             <Typography
               variant="h3"
+              component="h1"
               sx={{
                 fontWeight: 800,
                 color: (theme) => theme.customColors.lightText,
