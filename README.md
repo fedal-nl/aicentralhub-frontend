@@ -115,7 +115,6 @@ src/
 │   │   ├── categories/         # Categories proxy (CDN-cacheable)
 │   │   ├── contact/            # Contact form (Resend)
 │   │   ├── favorites/          # Favorites proxy + [id] (authenticated)
-│   │   ├── news-feed/          # News feed route
 │   │   ├── newsletter/         # Newsletter subscription
 │   │   ├── reviews/            # Reviews proxy + [id] (authenticated, revalidates tool page)
 │   │   ├── submissions/        # Signed-in user's own tool submissions (dashboard)
