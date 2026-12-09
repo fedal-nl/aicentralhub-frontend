@@ -12,35 +12,36 @@ import {
   Divider,
   Pagination,
 } from '@mui/material'
-import { Category } from '@/types/tool'
-import { Tool } from '@/types/tool'
+import { Category, Tool, ToolIndexEntry } from '@/types/tool'
 import ToolCard from '@/components/tool/ToolCard'
 import ToolGridSkeleton from '@/components/skeletons/ToolGridSkeleton'
+import ToolIndex from './ToolIndex'
+import { activeChipSx, inactiveChipSx, paginationSx } from './listingStyles'
 
 interface Props {
   category: Category
   initialTools: Tool[]
   totalCount: number
+  toolIndex: ToolIndexEntry[]
 }
 
 export default function CategoryPageClient({
   category,
   initialTools,
   totalCount,
+  toolIndex,
 }: Props) {
   const [tools, setTools] = useState<Tool[]>(initialTools)
   const [loading, setLoading] = useState(false)
   const [page, setPage] = useState(1)
-  const [activeSubcategory, setActiveSubcategory] = useState('')
   const perPage = 12
   const totalPages = Math.ceil(totalCount / perPage)
 
-  const fetchTools = async (subcategory: string, newPage: number) => {
+  const fetchTools = async (newPage: number) => {
     setLoading(true)
     try {
       const query = new URLSearchParams()
       query.set('category', category.name)
-      if (subcategory) query.set('subcategory', subcategory)
       query.set('page', String(newPage))
       query.set('page_size', String(perPage))
 
@@ -54,18 +55,9 @@ export default function CategoryPageClient({
     }
   }
 
-  const handleSubcategoryChange = (slug: string, name: string) => {
-    setActiveSubcategory(slug)
-    setPage(1)
-    fetchTools(name, 1)
-  }
-
   const handlePageChange = (_: React.ChangeEvent<unknown>, value: number) => {
     setPage(value)
-    const activeSub = category.subcategories.find(
-      (s) => s.slug === activeSubcategory,
-    )
-    fetchTools(activeSub?.name ?? '', value)
+    fetchTools(value)
   }
 
   return (
@@ -109,11 +101,12 @@ export default function CategoryPageClient({
 
           <Typography
             variant="h3"
+            component="h1"
             sx={{
               fontWeight: 800,
               color: (theme) => theme.customColors.lightText,
             }}>
-            {category.name}
+            {category.name} AI Tools
           </Typography>
           <Typography
             variant="body1"
@@ -131,49 +124,21 @@ export default function CategoryPageClient({
             }}
           />
 
-          {/* Subcategory filter chips */}
+          {/* Subcategory links. Real <a href> links (not click handlers) so
+              crawlers can reach every subcategory page from here. */}
           <Stack direction="row" spacing={1} sx={{ flexWrap: 'wrap', gap: 1 }}>
             <Chip
               label={`All (${category.count.toLocaleString()})`}
-              onClick={() => handleSubcategoryChange('', '')}
-              sx={{
-                fontWeight: 600,
-                cursor: 'pointer',
-                background:
-                  activeSubcategory === ''
-                    ? (theme) => `${theme.palette.primary.main}22`
-                    : (theme) => theme.customColors.lightChipBg,
-                color:
-                  activeSubcategory === ''
-                    ? (theme) => theme.customColors.lightAccent
-                    : (theme) => theme.customColors.lightTextSecondary,
-                border:
-                  activeSubcategory === ''
-                    ? (theme) => `1px solid ${theme.palette.primary.main}66`
-                    : (theme) => `1px solid ${theme.customColors.lightBorder}`,
-              }}
+              sx={activeChipSx}
             />
             {category.subcategories.map((sub) => (
               <Chip
                 key={sub.slug}
+                component={Link}
+                href={`/ai-tools/${category.slug}/${sub.slug}`}
+                clickable
                 label={`${sub.name} (${sub.count})`}
-                onClick={() => handleSubcategoryChange(sub.slug, sub.name)}
-                sx={{
-                  cursor: 'pointer',
-                  background:
-                    activeSubcategory === sub.slug
-                      ? (theme) => `${theme.palette.primary.main}22`
-                      : (theme) => theme.customColors.lightChipBg,
-                  color:
-                    activeSubcategory === sub.slug
-                      ? (theme) => theme.customColors.lightAccent
-                      : (theme) => theme.customColors.lightTextSecondary,
-                  border:
-                    activeSubcategory === sub.slug
-                      ? (theme) => `1px solid ${theme.palette.primary.main}66`
-                      : (theme) =>
-                          `1px solid ${theme.customColors.lightBorder}`,
-                }}
+                sx={inactiveChipSx}
               />
             ))}
           </Stack>
@@ -192,7 +157,7 @@ export default function CategoryPageClient({
               textAlign: 'center',
               py: 6,
             }}>
-            No tools found in this subcategory yet.
+            No tools found in this category yet.
           </Typography>
         ) : (
           <Grid container spacing={2.5}>
@@ -211,25 +176,15 @@ export default function CategoryPageClient({
               page={page}
               onChange={handlePageChange}
               shape="rounded"
-              sx={{
-                '& .MuiPaginationItem-root': {
-                  color: (theme) => theme.customColors.lightTextSecondary,
-                  border: (theme) =>
-                    `1px solid ${theme.customColors.lightBorder}`,
-                  '&:hover': {
-                    background: (theme) => `${theme.palette.primary.main}22`,
-                    color: 'primary.main',
-                  },
-                  '&.Mui-selected': {
-                    background: (theme) => `${theme.palette.primary.main}33`,
-                    color: (theme) => theme.customColors.lightAccent,
-                    borderColor: (theme) => theme.palette.primary.main,
-                  },
-                },
-              }}
+              sx={paginationSx}
             />
           </Stack>
         )}
+
+        <ToolIndex
+          title={`All ${category.name} AI tools (A–Z)`}
+          tools={toolIndex}
+        />
       </Container>
     </Box>
   )

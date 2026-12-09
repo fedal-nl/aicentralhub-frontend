@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation'
 import { Metadata } from 'next'
-import { getCategories, getTools } from '@/lib/api'
+import { getCategories, getTools, getToolIndex } from '@/lib/api'
+import { Tool, ToolIndexEntry } from '@/types/tool'
 import SubcategoryPageClient from '@/components/ai-tools/SubcategoryPageClient'
 
 interface Props {
@@ -49,15 +50,27 @@ export default async function SubcategoryPage({ params }: Props) {
   const sub = cat.subcategories.find((s) => s.slug === subcategory)
   if (!sub) notFound()
 
-  let tools = { results: [], count: 0 }
-  try {
-    tools = await getTools({
+  const [toolsResult, indexResult] = await Promise.allSettled([
+    getTools({
       category: cat.name,
       subcategory: sub.name,
       page_size: 24,
-    })
-  } catch {
-    tools = { results: [], count: 0 }
+    }),
+    getToolIndex({ category: cat.name, subcategory: sub.name }),
+  ])
+
+  const tools: { results: Tool[]; count: number } =
+    toolsResult.status === 'fulfilled'
+      ? toolsResult.value
+      : { results: [], count: 0 }
+
+  const toolIndex: ToolIndexEntry[] =
+    indexResult.status === 'fulfilled' ? indexResult.value : []
+
+  if (toolIndex.length === 0 && sub.count > 0) {
+    console.warn(
+      `Tool index empty for subcategory "${cat.name} > ${sub.name}" (expected ${sub.count})`,
+    )
   }
 
   return (
@@ -66,6 +79,7 @@ export default async function SubcategoryPage({ params }: Props) {
       subcategory={sub}
       initialTools={tools.results}
       totalCount={tools.count}
+      toolIndex={toolIndex}
     />
   )
 }

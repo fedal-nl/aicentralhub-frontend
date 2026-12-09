@@ -95,3 +95,10 @@ export interface Category {
   count: number
   subcategories: Subcategory[]
 }
+
+// Minimal tool reference for the A–Z link lists on category and subcategory
+// pages. Kept to name + slug so the list stays light in the RSC payload.
+export interface ToolIndexEntry {
+  name: string
+  slug: string
+}
