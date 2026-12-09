@@ -1,6 +1,7 @@
 import { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import { getCategories, getTools } from '@/lib/api'
+import { getCategories, getTools, getToolIndex } from '@/lib/api'
+import { Category, Tool, ToolIndexEntry } from '@/types/tool'
 import CategoryPageClient from '@/components/ai-tools/CategoryPageClient'
 
 interface Props {
@@ -38,7 +39,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function CategoryPage({ params }: Props) {
   const { category } = await params
 
-  let categories = []
+  let categories: Category[] = []
   try {
     categories = await getCategories()
   } catch {
@@ -48,11 +49,23 @@ export default async function CategoryPage({ params }: Props) {
   const cat = categories.find((c) => c.slug === category)
   if (!cat) notFound()
 
-  let tools = { results: [], count: 0 }
-  try {
-    tools = await getTools({ category: cat.name, page_size: 12 })
-  } catch {
-    tools = { results: [], count: 0 }
+  const [toolsResult, indexResult] = await Promise.allSettled([
+    getTools({ category: cat.name, page_size: 12 }),
+    getToolIndex({ category: cat.name }),
+  ])
+
+  const tools: { results: Tool[]; count: number } =
+    toolsResult.status === 'fulfilled'
+      ? toolsResult.value
+      : { results: [], count: 0 }
+
+  const toolIndex: ToolIndexEntry[] =
+    indexResult.status === 'fulfilled' ? indexResult.value : []
+
+  if (toolIndex.length === 0 && cat.count > 0) {
+    console.warn(
+      `Tool index empty for category "${cat.name}" (expected ${cat.count})`,
+    )
   }
 
   return (
@@ -60,6 +73,7 @@ export default async function CategoryPage({ params }: Props) {
       category={cat}
       initialTools={tools.results}
       totalCount={tools.count}
+      toolIndex={toolIndex}
     />
   )
 }

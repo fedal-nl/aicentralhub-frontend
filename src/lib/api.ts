@@ -1,5 +1,5 @@
 import { cache } from 'react'
-import { Tool, BackendTool, Category } from '@/types/tool'
+import { Tool, BackendTool, Category, ToolIndexEntry } from '@/types/tool'
 
 const BASE_URL = process.env.BACKEND_URL ?? 'https://api.fedal.xyz'
 const API_KEY = process.env.API_KEY ?? ''
@@ -193,6 +193,37 @@ export async function getAllTools(): Promise<Tool[]> {
   }
 
   return Array.from(bySlug.values())
+}
+
+// ─── Tool index (A–Z link lists) ─────────────────────────────────────────────
+// Every tool in a category (or subcategory) as name + slug, sorted A–Z.
+//
+// Category pages paginate in the browser, so without this list only the first
+// page of tools is linked in the server HTML and the rest are reachable for
+// Google through the sitemap alone. Built from getAllTools(), whose page
+// fetches are already in the Data Cache (shared with the sitemap and the slug
+// gate), so this adds no extra backend requests per category.
+const normalise = (value?: string) => (value ?? '').trim().toLowerCase()
+
+export async function getToolIndex(filter: {
+  category: string
+  subcategory?: string
+}): Promise<ToolIndexEntry[]> {
+  const tools = await getAllTools()
+  const category = normalise(filter.category)
+  const subcategory = filter.subcategory ? normalise(filter.subcategory) : null
+
+  return tools
+    .filter(
+      (t) =>
+        t.isActive !== false &&
+        normalise(t.category) === category &&
+        (subcategory === null || normalise(t.subcategory) === subcategory),
+    )
+    .map((t) => ({ name: t.name, slug: t.slug }))
+    .sort((a, b) =>
+      a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }),
+    )
 }
 
 // ─── Slug validation ─────────────────────────────────────────────────────────

@@ -1,23 +1,68 @@
 'use client'
 
+import { useState } from 'react'
 import Link from 'next/link'
-import { Box, Container, Typography, Button } from '@mui/material'
+import {
+  Box,
+  Container,
+  Typography,
+  Button,
+  Chip,
+  Stack,
+  Pagination,
+} from '@mui/material'
 import ArrowBackIcon from '@mui/icons-material/ArrowBack'
 import ToolsGrid from './ToolsGrid'
-import { Category, Subcategory, Tool } from '@/types/tool'
+import ToolIndex from './ToolIndex'
+import ToolGridSkeleton from '@/components/skeletons/ToolGridSkeleton'
+import { activeChipSx, inactiveChipSx, paginationSx } from './listingStyles'
+import { Category, Subcategory, Tool, ToolIndexEntry } from '@/types/tool'
 
 interface Props {
   cat: Category
   subcategory: Subcategory
   initialTools: Tool[]
   totalCount: number
+  toolIndex: ToolIndexEntry[]
 }
 
 export default function SubcategoryPageClient({
   cat,
   subcategory,
   initialTools,
+  totalCount,
+  toolIndex,
 }: Props) {
+  const [tools, setTools] = useState<Tool[]>(initialTools)
+  const [loading, setLoading] = useState(false)
+  const [page, setPage] = useState(1)
+  const perPage = 24
+  const totalPages = Math.ceil(totalCount / perPage)
+
+  const fetchTools = async (newPage: number) => {
+    setLoading(true)
+    try {
+      const query = new URLSearchParams()
+      query.set('category', cat.name)
+      query.set('subcategory', subcategory.name)
+      query.set('page', String(newPage))
+      query.set('page_size', String(perPage))
+
+      const res = await fetch(`/api/tools-proxy?${query.toString()}`)
+      const data = await res.json()
+      setTools(data.results ?? [])
+    } catch {
+      // keep existing tools
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const handlePageChange = (_: React.ChangeEvent<unknown>, value: number) => {
+    setPage(value)
+    fetchTools(value)
+  }
+
   return (
     <Box
       sx={{
@@ -50,6 +95,7 @@ export default function SubcategoryPageClient({
           </Typography>
           <Typography
             variant="h3"
+            component="h1"
             sx={{
               fontWeight: 800,
               color: (theme) => theme.customColors.lightText,
@@ -65,9 +111,64 @@ export default function SubcategoryPageClient({
             }}>
             {subcategory.count.toLocaleString()} tools in this subcategory
           </Typography>
+
+          {/* Links to the parent category and sibling subcategories */}
+          {cat.subcategories.length > 1 && (
+            <Stack
+              direction="row"
+              spacing={1}
+              sx={{ flexWrap: 'wrap', gap: 1, mt: 3 }}>
+              <Chip
+                component={Link}
+                href={`/ai-tools/${cat.slug}`}
+                clickable
+                label={`All ${cat.name} (${cat.count.toLocaleString()})`}
+                sx={inactiveChipSx}
+              />
+              {cat.subcategories.map((sub) =>
+                sub.slug === subcategory.slug ? (
+                  <Chip
+                    key={sub.slug}
+                    label={`${sub.name} (${sub.count})`}
+                    sx={activeChipSx}
+                  />
+                ) : (
+                  <Chip
+                    key={sub.slug}
+                    component={Link}
+                    href={`/ai-tools/${cat.slug}/${sub.slug}`}
+                    clickable
+                    label={`${sub.name} (${sub.count})`}
+                    sx={inactiveChipSx}
+                  />
+                ),
+              )}
+            </Stack>
+          )}
         </Box>
 
-        <ToolsGrid tools={initialTools} />
+        {loading ? (
+          <ToolGridSkeleton count={perPage} />
+        ) : (
+          <ToolsGrid tools={tools} />
+        )}
+
+        {!loading && totalPages > 1 && (
+          <Stack sx={{ alignItems: 'center', mt: 6 }}>
+            <Pagination
+              count={totalPages}
+              page={page}
+              onChange={handlePageChange}
+              shape="rounded"
+              sx={paginationSx}
+            />
+          </Stack>
+        )}
+
+        <ToolIndex
+          title={`All ${subcategory.name} AI tools (A–Z)`}
+          tools={toolIndex}
+        />
       </Container>
     </Box>
   )
