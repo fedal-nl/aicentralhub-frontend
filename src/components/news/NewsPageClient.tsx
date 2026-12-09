@@ -52,8 +52,10 @@ const SOURCE_FAVICONS: Record<string, string> = {
     'https://www.google.com/s2/favicons?domain=arstechnica.com&sz=32',
 }
 
+// Display order of the sources. Only sources that currently have articles are
+// shown (chips and intro text), so a source whose scraper is failing drops
+// out on its own and comes back once it has articles again.
 const SOURCES = [
-  'All',
   'TechCrunch',
   'VentureBeat',
   'The Verge',
@@ -61,6 +63,17 @@ const SOURCES = [
   'The Decoder',
   'Ars Technica AI',
 ]
+
+// Longer names for the intro sentence, where they differ from the chip label.
+const SOURCE_FULL_NAMES: Record<string, string> = {
+  'MIT Tech Review': 'MIT Technology Review',
+}
+
+// "A", "A and B", "A, B and C"
+function joinNames(names: string[]): string {
+  if (names.length <= 1) return names.join('')
+  return `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`
+}
 
 // Fixed timezone so the server (UTC) and the visitor's browser format the
 // same date. Without it, articles published near midnight render a different
@@ -115,6 +128,14 @@ export default function NewsPageClient({ articles }: Props) {
   const [view, setView] = useState<'grid' | 'list'>('list')
   const [visibleCount, setVisibleCount] = useState(INITIAL_COUNT)
 
+  const availableSources = SOURCES.filter((source) =>
+    articles.some((a) => a.sourceName === source),
+  )
+  const chipSources = ['All', ...availableSources]
+  const introSources = joinNames(
+    availableSources.map((source) => SOURCE_FULL_NAMES[source] ?? source),
+  )
+
   const filtered =
     activeSource === 'All'
       ? articles
@@ -168,8 +189,9 @@ export default function NewsPageClient({ articles }: Props) {
               color: (theme) => theme.customColors.lightTextSecondary,
               mt: 1,
             }}>
-            The latest AI news from TechCrunch, VentureBeat, The Verge, MIT
-            Technology Review, The Decoder and Ars Technica AI — updated daily.
+            {introSources
+              ? `The latest AI news from ${introSources} — updated daily.`
+              : 'The latest AI news — updated daily.'}
           </Typography>
 
           {/* Source filter chips + view toggle */}
@@ -185,7 +207,7 @@ export default function NewsPageClient({ articles }: Props) {
               direction="row"
               spacing={1}
               sx={{ flexWrap: 'wrap', gap: 2 }}>
-              {SOURCES.map((source) => (
+              {chipSources.map((source) => (
                 <Chip
                   key={source}
                   icon={

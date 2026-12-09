@@ -6,7 +6,7 @@ import { parseRssXml } from '@/lib/parseRss'
 export const metadata: Metadata = {
   title: 'AI News',
   description:
-    'Stay up to date with the latest AI news from TechCrunch, VentureBeat, The Verge, MIT Technology Review, The Decoder and Ars Technica AI.',
+    'Stay up to date with the latest AI news from TechCrunch, The Verge, MIT Technology Review, The Decoder, Ars Technica AI and more.',
   alternates: { canonical: '/news' },
 }
 
