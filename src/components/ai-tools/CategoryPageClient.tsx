@@ -16,6 +16,8 @@ import { Category, Tool, ToolIndexEntry } from '@/types/tool'
 import ToolCard from '@/components/tool/ToolCard'
 import ToolGridSkeleton from '@/components/skeletons/ToolGridSkeleton'
 import ToolIndex from './ToolIndex'
+import { ListingIntro, ListingGuide } from './ListingContent'
+import type { ListingContent } from '@/content/listingContent'
 import { activeChipSx, inactiveChipSx, paginationSx } from './listingStyles'
 
 interface Props {
@@ -23,6 +25,7 @@ interface Props {
   initialTools: Tool[]
   totalCount: number
   toolIndex: ToolIndexEntry[]
+  content?: ListingContent
 }
 
 export default function CategoryPageClient({
@@ -30,6 +33,7 @@ export default function CategoryPageClient({
   initialTools,
   totalCount,
   toolIndex,
+  content,
 }: Props) {
   const [tools, setTools] = useState<Tool[]>(initialTools)
   const [loading, setLoading] = useState(false)
@@ -106,7 +110,7 @@ export default function CategoryPageClient({
               fontWeight: 800,
               color: (theme) => theme.customColors.lightText,
             }}>
-            {category.name} AI Tools
+            {content?.heading ?? `${category.name} AI Tools`}
           </Typography>
           <Typography
             variant="body1"
@@ -116,6 +120,7 @@ export default function CategoryPageClient({
             }}>
             {category.count.toLocaleString()} AI tools in this category
           </Typography>
+          <ListingIntro content={content} />
 
           <Divider
             sx={{
@@ -180,6 +185,8 @@ export default function CategoryPageClient({
             />
           </Stack>
         )}
+
+        <ListingGuide content={content} />
 
         <ToolIndex
           title={`All ${category.name} AI tools (A–Z)`}

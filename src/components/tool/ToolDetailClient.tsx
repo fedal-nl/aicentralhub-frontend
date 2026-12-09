@@ -16,6 +16,7 @@ import { Tool } from '@/types/tool'
 import { Review } from '@/types/review'
 import ToolReviews from './ToolReviews'
 import RelatedTools from './RelatedTools'
+import Markdown from '@/components/common/Markdown'
 import { addUtmParams } from '@/lib/utm'
 import { pricingChipSx } from '@/lib/pricingColors'
 
@@ -55,18 +56,7 @@ export default function ToolDetailClient({
                     }}>
                     About {tool.name}
                   </Typography>
-                  {tool.longDescription.split('\n\n').map((para, i) => (
-                    <Typography
-                      key={i}
-                      variant="body1"
-                      sx={{
-                        color: (theme) => theme.customColors.lightTextSecondary,
-                        lineHeight: 1.9,
-                        mb: 2,
-                      }}>
-                      {para}
-                    </Typography>
-                  ))}
+                  <Markdown content={tool.longDescription} />
                 </Box>
               )}
 

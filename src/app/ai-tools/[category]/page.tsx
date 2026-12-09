@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import { getCategories, getTools, getToolIndex } from '@/lib/api'
 import { Category, Tool, ToolIndexEntry } from '@/types/tool'
 import CategoryPageClient from '@/components/ai-tools/CategoryPageClient'
+import { getListingContent } from '@/content/listingContent'
 
 interface Props {
   params: Promise<{ category: string }>
@@ -27,9 +28,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const cat = categories.find((c) => c.slug === category)
 
   if (!cat) return { title: 'Category' }
+  const content = getListingContent(cat.slug)
   return {
-    title: `${cat.name} AI Tools`,
-    description: `Browse ${cat.count} AI tools in the ${cat.name} category.`,
+    title: content?.metaTitle ?? `${cat.name} AI Tools`,
+    description:
+      content?.metaDescription ??
+      `Browse ${cat.count} AI tools in the ${cat.name} category.`,
     alternates: {
       canonical: `/ai-tools/${cat.slug}`,
     },
@@ -74,6 +78,7 @@ export default async function CategoryPage({ params }: Props) {
       initialTools={tools.results}
       totalCount={tools.count}
       toolIndex={toolIndex}
+      content={getListingContent(cat.slug)}
     />
   )
 }

@@ -226,6 +226,118 @@ export async function getToolIndex(filter: {
     )
 }
 
+// ─── Related tools (similarity) ──────────────────────────────────────────────
+// Picks related tools by what they do, not just by subcategory. Each tool's
+// text is reduced to a set of word stems, and tools are scored by how many
+// stems they share with the current tool (cosine overlap): the name + short
+// description counts most, the long description a bit less, plus a small
+// bonus for the same subcategory and category.
+//
+// Example: Lalal.ai now gets SplitSong, VocalRemover, Vocal Remover and
+// Vocal Separator, instead of the first tools alphabetically in its
+// subcategory.
+//
+// Built on getAllTools(), which is already in the Data Cache (shared with
+// the slug gate and sitemap), so this adds no backend requests.
+
+// Words too common in this catalogue to say anything about what a tool does.
+// Includes a few stemmed forms (e.g. 'creat') so they're caught after stemming.
+const RELATED_STOPWORDS = new Set([
+  'about', 'across', 'advanc', 'advanced', 'after', 'algorithm', 'all',
+  'allow', 'allows', 'also', 'and', 'any', 'app', 'apps', 'are', 'art',
+  'artificial', 'based', 'been', 'best', 'better', 'build', 'built',
+  'busines', 'business', 'but', 'can', 'content', 'creat', 'create',
+  'creator', 'creators', 'design', 'designed', 'directly', 'driven', 'each',
+  'easi', 'easily', 'easy', 'enabl', 'enables', 'every', 'experienc',
+  'experience', 'fast', 'featur', 'feature', 'features', 'for', 'free',
+  'from', 'get', 'had', 'has', 'have', 'help', 'helps', 'her', 'high', 'his',
+  'how', 'ideal', 'includ', 'including', 'instant', 'instantly',
+  'intelligence', 'into', 'its', 'just', 'like', 'mak', 'make', 'model',
+  'models', 'more', 'most', 'new', 'not', 'offer', 'offers', 'one', 'onli',
+  'online', 'other', 'our', 'out', 'own', 'platform', 'power', 'powered',
+  'process', 'profession', 'professional', 'provid', 'provides', 'qualiti',
+  'quality', 'quick', 'quickly', 'seconds', 'simpl', 'simple', 'smart',
+  'solution', 'solutions', 'state', 'such', 'suppor', 'support', 'supports',
+  'team', 'teams', 'technolog', 'technology', 'than', 'that', 'the', 'their',
+  'them', 'there', 'these', 'they', 'this', 'those', 'through', 'time',
+  'tool', 'tools', 'top', 'use', 'user', 'users', 'using', 'via', 'want',
+  'was', 'way', 'web', 'website', 'well', 'were', 'what', 'when', 'which',
+  'while', 'who', 'will', 'with', 'without', 'work', 'workflow', 'workflows',
+  'you', 'your',
+])
+
+function stemWord(word: string): string {
+  // Crude suffix stripping, enough to match remove/removing/removes and
+  // vocal/vocals. Keeps at least 3 characters.
+  const stemmed = word.replace(/(ing|ers|er|ed|es|s|e)$/, '')
+  return stemmed.length >= 3 ? stemmed : word
+}
+
+function textStems(text?: string): Set<string> {
+  const stems = new Set<string>()
+  for (const word of (text ?? '').toLowerCase().split(/[^a-z0-9]+/)) {
+    if (word.length < 3 || RELATED_STOPWORDS.has(word)) continue
+    const stem = stemWord(word)
+    if (!RELATED_STOPWORDS.has(stem)) stems.add(stem)
+  }
+  return stems
+}
+
+// Per-instance cache of each tool's stems, keyed by slug. The source text is
+// stored alongside so an edited description is re-processed.
+const stemCache = new Map<
+  string,
+  { source: string; short: Set<string>; long: Set<string> }
+>()
+
+function toolStems(tool: Tool) {
+  const shortText = `${tool.name} ${tool.description ?? ''}`
+  const source = `${shortText}\u0000${tool.longDescription ?? ''}`
+  const cached = stemCache.get(tool.slug)
+  if (cached && cached.source === source) return cached
+  const entry = {
+    source,
+    short: textStems(shortText),
+    long: textStems(tool.longDescription),
+  }
+  stemCache.set(tool.slug, entry)
+  return entry
+}
+
+function overlap(a: Set<string>, b: Set<string>) {
+  if (!a.size || !b.size) return { score: 0, shared: 0 }
+  let shared = 0
+  for (const s of b) if (a.has(s)) shared++
+  return { score: shared / Math.sqrt(a.size * b.size), shared }
+}
+
+export async function getRelatedTools(tool: Tool, limit = 4): Promise<Tool[]> {
+  const all = await getAllTools()
+  const target = toolStems(tool)
+  const sameText = (a?: string, b?: string) =>
+    normalise(a) !== '' && normalise(a) === normalise(b)
+
+  return all
+    .filter((t) => t.slug !== tool.slug && t.isActive !== false)
+    .map((t) => {
+      const stems = toolStems(t)
+      const short = overlap(target.short, stems.short)
+      const long = overlap(target.long, stems.long)
+      const score =
+        short.score * 10 +
+        long.score * 6 +
+        (sameText(t.subcategory, tool.subcategory) ? 1.5 : 0) +
+        (sameText(t.category, tool.category) ? 0.5 : 0)
+      return { tool: t, score, shared: short.shared + long.shared }
+    })
+    .filter((s) => s.shared > 0)
+    .sort(
+      (a, b) => b.score - a.score || a.tool.name.localeCompare(b.tool.name),
+    )
+    .slice(0, limit)
+    .map((s) => s.tool)
+}
+
 // ─── Slug validation ─────────────────────────────────────────────────────────
 // Builds the full set of real tool slugs from the paginated list endpoint via
 // getAllTools(). Reuses getTools()'s cache config, so this stays capped at a
