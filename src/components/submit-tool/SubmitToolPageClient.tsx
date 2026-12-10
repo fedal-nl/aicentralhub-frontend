@@ -24,6 +24,15 @@ import LockIcon from '@mui/icons-material/Lock'
 import CheckCircleIcon from '@mui/icons-material/CheckCircle'
 import { useSession } from 'next-auth/react'
 import { Category } from '@/types/tool'
+import {
+  SHORT_DESC_MIN,
+  SHORT_DESC_MAX,
+  LONG_DESC_MIN,
+  LONG_DESC_MAX,
+  toPlainShortDescription,
+  visibleLength,
+  validateDescriptions,
+} from '@/lib/descriptionRules'
 
 const pricingOptions = [
   'free',
@@ -34,11 +43,6 @@ const pricingOptions = [
 ]
 const appTypeOptions = ['website', 'app', 'chrome-extension', 'api']
 const steps = ['Tool Information', 'Details & Pricing', 'SEO & Submit']
-
-const SHORT_DESC_MIN = 80
-const SHORT_DESC_MAX = 200
-const LONG_DESC_MIN = 250
-const LONG_DESC_MAX = 1200
 
 const isValidUrl = (url: string) => {
   try {
@@ -92,16 +96,18 @@ export default function SubmitToolPageClient() {
   const selectedCat = categories.find((c) => c.name === category)
   const subcategories = selectedCat?.subcategories ?? []
 
+  // Lengths as the reader sees them (Markdown symbols and extra spaces
+  // don't count), matching the server-side check.
+  const shortLength = toPlainShortDescription(shortDescription).length
+  const longLength = visibleLength(longDescription)
+
   const step1Valid =
     name &&
     url &&
     isValidUrl(url) &&
     category &&
     subcategory &&
-    shortDescription.length >= SHORT_DESC_MIN &&
-    shortDescription.length <= SHORT_DESC_MAX &&
-    longDescription.length >= LONG_DESC_MIN &&
-    longDescription.length <= LONG_DESC_MAX
+    validateDescriptions(shortDescription, longDescription) === null
   const step2Valid = pricing && appType
   const step3Valid = metaDescription
 
@@ -123,14 +129,14 @@ export default function SubmitToolPageClient() {
           url,
           category,
           subcategory,
-          shortDescription,
-          longDescription,
+          shortDescription: toPlainShortDescription(shortDescription),
+          longDescription: longDescription.trim(),
           pricing,
           appType,
           logoUrl,
           metaDescription,
-          submitterEmail: session?.user?.email,
-          submitterName: session?.user?.name,
+          // Submitter name and email are taken from the session on the
+          // server, not sent from here.
         }),
       })
 
@@ -548,13 +554,12 @@ export default function SubmitToolPageClient() {
                 size="small"
                 error={
                   shortDescription.length > 0 &&
-                  shortDescription.length < SHORT_DESC_MIN
+                  shortLength < SHORT_DESC_MIN
                 }
                 helperText={
-                  shortDescription.length > 0 &&
-                  shortDescription.length < SHORT_DESC_MIN
-                    ? `${shortDescription.length}/${SHORT_DESC_MAX} characters — at least ${SHORT_DESC_MIN} required`
-                    : `${shortDescription.length}/${SHORT_DESC_MAX} characters`
+                  shortDescription.length > 0 && shortLength < SHORT_DESC_MIN
+                    ? `${shortLength}/${SHORT_DESC_MAX} characters — at least ${SHORT_DESC_MIN} required. One plain sentence on what the tool does.`
+                    : `${shortLength}/${SHORT_DESC_MAX} characters — one plain sentence on what the tool does`
                 }
                 slotProps={{ htmlInput: { maxLength: SHORT_DESC_MAX } }}
                 sx={textFieldSx}
@@ -566,16 +571,17 @@ export default function SubmitToolPageClient() {
                 onChange={(e) => setLongDescription(e.target.value)}
                 fullWidth
                 multiline
-                rows={5}
-                error={
-                  longDescription.length > 0 &&
-                  longDescription.length < LONG_DESC_MIN
-                }
+                rows={8}
+                error={longDescription.length > 0 && longLength < LONG_DESC_MIN}
                 helperText={
-                  longDescription.length > 0 &&
-                  longDescription.length < LONG_DESC_MIN
-                    ? `${longDescription.length}/${LONG_DESC_MAX} characters — at least ${LONG_DESC_MIN} required. Describe your tool in detail — features, use cases, target audience`
-                    : `${longDescription.length}/${LONG_DESC_MAX} characters — describe your tool in detail`
+                  <>
+                    {longDescription.length > 0 && longLength < LONG_DESC_MIN
+                      ? `${longLength} characters of text — at least ${LONG_DESC_MIN} required. Describe the features, who it's for and the pricing.`
+                      : `${longLength} characters of text (max ${LONG_DESC_MAX} including formatting) — describe the features, who it's for and the pricing.`}
+                    <br />
+                    Formatting is supported: **bold**, *italic*, bullet lists
+                    (- item) and headings (### Title). Links are not shown.
+                  </>
                 }
                 slotProps={{ htmlInput: { maxLength: LONG_DESC_MAX } }}
                 sx={textFieldSx}
