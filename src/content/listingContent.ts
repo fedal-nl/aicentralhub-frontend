@@ -69,6 +69,48 @@ No AI detector is fully accurate. They look for statistical patterns that are co
     ],
   },
 
+  'image-design/3d': {
+    metaTitle: 'AI 3D Model Generators, 3D Scanning & Animation Tools',
+    metaDescription:
+      'Compare AI 3D tools: text- and image-to-3D model generators, phone 3D scanning apps and AI character animation, from free tools to professional platforms.',
+    heading: 'AI 3D Tools',
+    intro:
+      'AI tools that create or work with 3D: generators that turn a text prompt or a single image into a 3D model, apps that scan real objects with your phone, and tools that animate 3D characters from text or video. They are used for game assets, product visuals, AR and 3D printing.',
+    guide: `## Text and image to 3D model
+
+[Meshy](/tool/meshy), [Alpha3D](/tool/alpha3d), [Trify3D](/tool/trify3d) and [Sloyd](/tool/sloyd) generate 3D models from a prompt or a reference image, the quickest way to get props, concepts and game assets. [Kaedim](/tool/kaedim) combines AI generation with review and revision workflows for studios that need production-ready assets.
+
+## Scan real objects
+
+[Polycam](/tool/polycam) and [RealityScan](/tool/realityscan) turn photos, or a phone's LiDAR sensor, into 3D models of real objects and rooms. Scanning gives a more accurate copy of a real object than generating one from a single image.
+
+## Animate 3D characters
+
+[Krikey AI](/tool/krikey-ai) turns text or video into 3D character animation, [DeepMotion](/tool/deepmotion) captures motion from ordinary video in the browser, and [Cascadeur](/tool/cascadeur) uses physics to speed up keyframe animation of humanoid characters.`,
+    faqs: [
+      {
+        question: 'Can AI turn a photo into a 3D model?',
+        answer:
+          'Yes. Image-to-3D generators such as [Alpha3D](/tool/alpha3d), [Meshy](/tool/meshy) and [Trify3D](/tool/trify3d) build a model from a single image. The results work well for props and concepts but usually need clean-up for close-ups or production. For an accurate copy of a real object, scanning it from several angles with [Polycam](/tool/polycam) or [RealityScan](/tool/realityscan) works better.',
+      },
+      {
+        question: 'Are AI-generated 3D models usable in games?',
+        answer:
+          'Often, with some work. Most generators export common formats such as GLB that game engines can import, but check the polygon count, UVs and textures first: generated models frequently need retopology before they run well in a real-time game.',
+      },
+      {
+        question: 'Which AI 3D tools are free?',
+        answer:
+          '[Alpha3D](/tool/alpha3d) includes your first 50 generated assets for free, [Krikey AI](/tool/krikey-ai) has a free plan and [RealityScan](/tool/realityscan) is a free app. Most of the other tools offer a free tier or trial, with paid plans for more generations and exports.',
+      },
+      {
+        question: 'Can I 3D print an AI-generated model?',
+        answer:
+          'Usually, as long as the model is exported as a closed (watertight) mesh in a format such as STL or OBJ. Open it in your slicer first and repair any holes or thin walls before printing.',
+      },
+    ],
+  },
+
   'audio/music': {
     metaTitle: 'AI Music Tools: Song Generators, Vocal Removers & Stem Splitters',
     metaDescription:
