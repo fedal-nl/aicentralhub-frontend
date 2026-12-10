@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { Resend } from 'resend'
 import { authenticatedFetch } from '@/lib/backendAuth'
 import { auth } from '@/auth'
+import { checkToolUrl } from '@/lib/urlCheck'
 import {
   toPlainShortDescription,
   validateDescriptions,
@@ -84,57 +85,19 @@ export async function POST(request: NextRequest) {
     )
     const cleanLongDescription = String(longDescription).trim()
 
-    // Validate URL is reachable and not a known spam domain
-    const BLOCKED_DOMAINS = [
-      'bit.ly',
-      'tinyurl.com',
-      'shorturl.at',
-      't.co',
-      'goo.gl',
-      'ow.ly',
-      'buff.ly',
-      'adf.ly',
-      'shorte.st',
-    ]
-
-    // Check for URL shorteners / redirect services
-    const urlObj = new URL(url)
-    if (BLOCKED_DOMAINS.includes(urlObj.hostname)) {
-      return NextResponse.json(
-        {
-          error:
-            'URL shorteners are not allowed. Please provide the direct URL to your tool.',
-        },
-        { status: 400 },
-      )
+    // Block clearly bad URLs; let uncertain ones through and flag them in
+    // the admin email (see lib/urlCheck.ts).
+    const urlCheck = await checkToolUrl(String(url))
+    if (urlCheck.outcome === 'blocked') {
+      return NextResponse.json({ error: urlCheck.reason }, { status: 400 })
     }
-
-    // Check if URL is reachable
-    try {
-      const urlCheck = await fetch(url, {
-        method: 'HEAD',
-        signal: AbortSignal.timeout(5000),
-        redirect: 'manual', // don't follow redirects
-      })
-      // 200 = ok, 3xx = redirect (also acceptable for real sites)
-      if (!urlCheck.ok && urlCheck.status >= 400) {
-        return NextResponse.json(
-          {
-            error:
-              'The tool URL appears to be unreachable. Please check the URL and try again.',
-          },
-          { status: 400 },
-        )
-      }
-    } catch {
-      return NextResponse.json(
-        {
-          error:
-            'The tool URL could not be reached. Please check the URL and try again.',
-        },
-        { status: 400 },
-      )
+    if (urlCheck.outcome === 'unverified') {
+      console.warn(`Submit tool: URL not verified (${urlCheck.detail}): ${url}`)
     }
+    const urlCheckLine =
+      urlCheck.outcome === 'ok'
+        ? `OK (${urlCheck.detail})`
+        : `NOT VERIFIED (${urlCheck.detail}) — check the site manually before approving`
 
     const resendApiKey = process.env.RESEND_API_KEY
     if (!resendApiKey) {
@@ -205,6 +168,7 @@ export async function POST(request: NextRequest) {
         <hr/>
         <p><strong>Tool Name:</strong> ${escapeHtml(name)}</p>
         <p><strong>URL:</strong> ${escapeHtml(url)} (do not click — verify in Django admin first)</p>
+        <p><strong>URL check:</strong> ${escapeHtml(urlCheckLine)}</p>
         <p><strong>Category:</strong> ${escapeHtml(category)} → ${escapeHtml(subcategory)}</p>
         <p><strong>Pricing:</strong> ${escapeHtml(pricing)}</p>
         <p><strong>App Type:</strong> ${escapeHtml(appType)}</p>
