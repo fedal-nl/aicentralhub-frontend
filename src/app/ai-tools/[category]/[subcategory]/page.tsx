@@ -3,6 +3,7 @@ import { Metadata } from 'next'
 import { getCategories, getTools, getToolIndex } from '@/lib/api'
 import { Tool, ToolIndexEntry } from '@/types/tool'
 import SubcategoryPageClient from '@/components/ai-tools/SubcategoryPageClient'
+import { getListingContent } from '@/content/listingContent'
 
 interface Props {
   params: Promise<{ category: string; subcategory: string }>
@@ -31,9 +32,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const sub = cat?.subcategories.find((s) => s.slug === subcategory)
 
   if (!cat || !sub) return { title: 'Subcategory' }
+  const content = getListingContent(cat.slug, sub.slug)
   return {
-    title: `${sub.name} AI Tools — ${cat.name}`,
-    description: `Browse ${sub.count} AI tools in ${sub.name}.`,
+    title: content?.metaTitle ?? `${sub.name} AI Tools — ${cat.name}`,
+    description:
+      content?.metaDescription ?? `Browse ${sub.count} AI tools in ${sub.name}.`,
     alternates: {
       canonical: `/ai-tools/${cat.slug}/${sub.slug}`,
     },
@@ -80,6 +83,7 @@ export default async function SubcategoryPage({ params }: Props) {
       initialTools={tools.results}
       totalCount={tools.count}
       toolIndex={toolIndex}
+      content={getListingContent(cat.slug, sub.slug)}
     />
   )
 }

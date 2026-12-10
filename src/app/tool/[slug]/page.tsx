@@ -1,6 +1,12 @@
 import { notFound } from 'next/navigation'
 import { Metadata } from 'next'
-import { getToolBySlug, getTools, getReviews, getValidSlugs } from '@/lib/api'
+import {
+  getToolBySlug,
+  getTools,
+  getReviews,
+  getValidSlugs,
+  getRelatedTools,
+} from '@/lib/api'
 import ToolHero from '@/components/tool/ToolHero'
 import ToolDetailClient from '@/components/tool/ToolDetailClient'
 import ToolStructuredData from '@/components/structured-data/ToolStructuredData'
@@ -17,7 +23,8 @@ interface Props {
 // each page is rendered on its first request and then served from cache.
 //
 // The effective window is the lowest revalidate among this page's fetches:
-// getTools() (related tools) is 3600, so pages refresh at most hourly.
+// the tool-list pages behind getRelatedTools() are 3600, so pages refresh at
+// most hourly.
 // New or deleted reviews don't wait for that — the review API routes call
 // revalidatePath() for the tool page after a successful write.
 export const revalidate = 3600
@@ -102,9 +109,13 @@ export default async function ToolDetailPage({ params }: Props) {
   // them the same way, each keeping its own fallback-on-error behavior.
   const [reviews, relatedTools] = await Promise.all([
     getReviews({ tool: String(tool.id) }).catch(() => [] as Review[]),
-    getTools({ subcategory: tool.subcategory, page_size: 5 })
-      .then((data) => data.results.filter((t: Tool) => t.slug !== slug))
-      .catch(() => [] as Tool[]),
+    // Similarity-based; falls back to the old same-subcategory query if the
+    // full tool list can't be loaded.
+    getRelatedTools(tool).catch(() =>
+      getTools({ subcategory: tool.subcategory, page_size: 5 })
+        .then((data) => data.results.filter((t: Tool) => t.slug !== slug))
+        .catch(() => [] as Tool[]),
+    ),
   ])
 
   const averageRating =

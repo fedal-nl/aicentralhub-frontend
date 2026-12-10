@@ -14,6 +14,8 @@ import {
 import ArrowBackIcon from '@mui/icons-material/ArrowBack'
 import ToolsGrid from './ToolsGrid'
 import ToolIndex from './ToolIndex'
+import { ListingIntro, ListingGuide } from './ListingContent'
+import type { ListingContent } from '@/content/listingContent'
 import ToolGridSkeleton from '@/components/skeletons/ToolGridSkeleton'
 import { activeChipSx, inactiveChipSx, paginationSx } from './listingStyles'
 import { Category, Subcategory, Tool, ToolIndexEntry } from '@/types/tool'
@@ -24,6 +26,7 @@ interface Props {
   initialTools: Tool[]
   totalCount: number
   toolIndex: ToolIndexEntry[]
+  content?: ListingContent
 }
 
 export default function SubcategoryPageClient({
@@ -32,6 +35,7 @@ export default function SubcategoryPageClient({
   initialTools,
   totalCount,
   toolIndex,
+  content,
 }: Props) {
   const [tools, setTools] = useState<Tool[]>(initialTools)
   const [loading, setLoading] = useState(false)
@@ -101,7 +105,7 @@ export default function SubcategoryPageClient({
               color: (theme) => theme.customColors.lightText,
               mt: 0.5,
             }}>
-            {subcategory.name} AI Tools
+            {content?.heading ?? `${subcategory.name} AI Tools`}
           </Typography>
           <Typography
             variant="body1"
@@ -111,6 +115,7 @@ export default function SubcategoryPageClient({
             }}>
             {subcategory.count.toLocaleString()} tools in this subcategory
           </Typography>
+          <ListingIntro content={content} />
 
           {/* Links to the parent category and sibling subcategories */}
           {cat.subcategories.length > 1 && (
@@ -164,6 +169,8 @@ export default function SubcategoryPageClient({
             />
           </Stack>
         )}
+
+        <ListingGuide content={content} />
 
         <ToolIndex
           title={`All ${subcategory.name} AI tools (A–Z)`}
