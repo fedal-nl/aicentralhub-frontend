@@ -56,7 +56,10 @@ export default function ToolDetailClient({
                     }}>
                     About {tool.name}
                   </Typography>
-                  <Markdown content={tool.longDescription} />
+                  <Markdown
+                    content={tool.longDescription}
+                    allowLinks={false}
+                  />
                 </Box>
               )}
 

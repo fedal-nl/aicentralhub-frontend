@@ -91,10 +91,20 @@ export function parseMarkdownBlocks(source: string): Block[] {
   return blocks
 }
 
-const isSafeHref = (href: string) =>
-  href.startsWith('/') || /^(https?:\/\/|mailto:)/i.test(href)
+// A same-site path like /tool/slug. '//host' and '/\host' are excluded: browsers
+// treat them as links to another site (protocol-relative URLs).
+const isInternalPath = (href: string) => /^\/(?![\/\\])/.test(href)
 
-function renderInline(text: string, keyPrefix: string): ReactNode[] {
+// Only same-site paths, http(s) and mailto. Anything else (javascript:,
+// data:, protocol-relative //host …) is rendered as plain text.
+const isSafeHref = (href: string) =>
+  isInternalPath(href) || /^(https?:\/\/|mailto:)/i.test(href)
+
+function renderInline(
+  text: string,
+  keyPrefix: string,
+  allowLinks: boolean,
+): ReactNode[] {
   // A fresh regex per call: the pattern is global and this function recurses,
   // so a shared instance would have its lastIndex clobbered.
   const pattern =
@@ -111,10 +121,12 @@ function renderInline(text: string, keyPrefix: string): ReactNode[] {
 
     if (bold !== undefined || boldAlt !== undefined) {
       nodes.push(
-        <strong key={key}>{renderInline(bold ?? boldAlt, key)}</strong>,
+        <strong key={key}>
+          {renderInline(bold ?? boldAlt, key, allowLinks)}
+        </strong>,
       )
     } else if (italic !== undefined) {
-      nodes.push(<em key={key}>{renderInline(italic, key)}</em>)
+      nodes.push(<em key={key}>{renderInline(italic, key, allowLinks)}</em>)
     } else if (code !== undefined) {
       nodes.push(
         <Box
@@ -131,12 +143,12 @@ function renderInline(text: string, keyPrefix: string): ReactNode[] {
         </Box>,
       )
     } else if (linkText !== undefined && href !== undefined) {
-      if (!isSafeHref(href)) {
-        nodes.push(linkText)
-      } else if (href.startsWith('/')) {
+      if (!allowLinks || !isSafeHref(href)) {
+        nodes.push(...renderInline(linkText, key, allowLinks))
+      } else if (isInternalPath(href)) {
         nodes.push(
           <Link key={key} href={href} prefetch={false} style={linkStyle}>
-            {renderInline(linkText, key)}
+            {renderInline(linkText, key, allowLinks)}
           </Link>,
         )
       } else {
@@ -147,7 +159,7 @@ function renderInline(text: string, keyPrefix: string): ReactNode[] {
             target="_blank"
             rel="noopener noreferrer nofollow"
             style={linkStyle}>
-            {renderInline(linkText, key)}
+            {renderInline(linkText, key, allowLinks)}
           </a>,
         )
       }
@@ -167,9 +179,16 @@ interface Props {
   // page the text sits under an "About …" <h2>, so it starts at <h3>; on a
   // listing page the guide is its own section and starts at <h2>.
   topHeading?: 2 | 3
+  // false renders [text](url) as plain text. Used for submitter-written tool
+  // descriptions, so listings can't be used to place outbound links.
+  allowLinks?: boolean
 }
 
-export default function Markdown({ content, topHeading = 3 }: Props) {
+export default function Markdown({
+  content,
+  topHeading = 3,
+  allowLinks = true,
+}: Props) {
   const blocks = parseMarkdownBlocks(content)
 
   return (
@@ -194,7 +213,7 @@ export default function Markdown({ content, topHeading = 3 }: Props) {
                 mt: 3,
                 mb: 1.5,
               }}>
-              {renderInline(block.text, key)}
+              {renderInline(block.text, key, allowLinks)}
             </Typography>
           )
         }
@@ -230,7 +249,7 @@ export default function Markdown({ content, topHeading = 3 }: Props) {
                     lineHeight: 1.8,
                     mb: 1,
                   }}>
-                  {renderInline(item, `${key}-${j}`)}
+                  {renderInline(item, `${key}-${j}`, allowLinks)}
                 </Typography>
               ))}
             </Box>
@@ -249,7 +268,7 @@ export default function Markdown({ content, topHeading = 3 }: Props) {
             {block.lines.map((line, j) => (
               <span key={`${key}-${j}`}>
                 {j > 0 && <br />}
-                {renderInline(line, `${key}-${j}`)}
+                {renderInline(line, `${key}-${j}`, allowLinks)}
               </span>
             ))}
           </Typography>

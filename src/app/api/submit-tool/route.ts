@@ -1,6 +1,28 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { Resend } from 'resend'
 import { authenticatedFetch } from '@/lib/backendAuth'
+import { auth } from '@/auth'
+import {
+  toPlainShortDescription,
+  validateDescriptions,
+} from '@/lib/descriptionRules'
+
+// Escapes user input before it goes into the notification emails' HTML, so a
+// submission can't inject links or markup into the admin inbox or the
+// submitter's confirmation email.
+function escapeHtml(value: unknown): string {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
+}
+
+// Keeps line breaks of multi-line fields (e.g. the full description) in the
+// email after escaping.
+const escapeMultiline = (value: unknown) =>
+  escapeHtml(value).replace(/\r?\n/g, '<br/>')
 
 export async function POST(request: NextRequest) {
   try {
@@ -16,9 +38,20 @@ export async function POST(request: NextRequest) {
       appType,
       logoUrl,
       metaDescription,
-      submitterEmail,
-      submitterName,
     } = body
+
+    // Submitter identity comes from the session, never from the request
+    // body: otherwise anyone signed in could have the confirmation email sent
+    // to any address.
+    const session = await auth()
+    const submitterEmail = session?.user?.email
+    const submitterName = session?.user?.name ?? 'there'
+    if (!submitterEmail) {
+      return NextResponse.json(
+        { error: 'Please sign in to submit a tool.' },
+        { status: 401 },
+      )
+    }
 
     if (
       !name ||
@@ -36,6 +69,20 @@ export async function POST(request: NextRequest) {
         { status: 400 },
       )
     }
+
+    // Same description rules as the form, enforced here too so they can't be
+    // skipped by calling this route directly.
+    const descriptionError = validateDescriptions(
+      String(shortDescription),
+      String(longDescription),
+    )
+    if (descriptionError) {
+      return NextResponse.json({ error: descriptionError }, { status: 400 })
+    }
+    const cleanShortDescription = toPlainShortDescription(
+      String(shortDescription),
+    )
+    const cleanLongDescription = String(longDescription).trim()
 
     // Validate URL is reachable and not a known spam domain
     const BLOCKED_DOMAINS = [
@@ -105,8 +152,8 @@ export async function POST(request: NextRequest) {
       body: JSON.stringify({
         name,
         website_url: url,
-        description: shortDescription,
-        long_description: longDescription,
+        description: cleanShortDescription,
+        long_description: cleanLongDescription,
         category,
         subcategory,
         pricing_model: pricing,
@@ -150,28 +197,28 @@ export async function POST(request: NextRequest) {
     await resend.emails.send({
       from: 'AI CentralHub <noreply@info.ai-centralhub.com>',
       to: process.env.CONTACT_EMAIL!,
-      subject: `New Tool Submission: ${name}`,
+      subject: `New Tool Submission: ${String(name).slice(0, 100)}`,
       html: `
         <h2>New Tool Submission</h2>
-        <p><strong>Submitted by:</strong> ${submitterName} (${submitterEmail})</p>
-        <p><strong>Tool ID in Django:</strong> ${tool.id}</p>
+        <p><strong>Submitted by:</strong> ${escapeHtml(submitterName)} (${escapeHtml(submitterEmail)})</p>
+        <p><strong>Tool ID in Django:</strong> ${escapeHtml(tool.id)}</p>
         <hr/>
-        <p><strong>Tool Name:</strong> ${name}</p>
-        <p><strong>URL:</strong> ${url} (do not click — verify in Django admin first)</p>
-        <p><strong>Category:</strong> ${category} → ${subcategory}</p>
-        <p><strong>Pricing:</strong> ${pricing}</p>
-        <p><strong>App Type:</strong> ${appType}</p>
-        ${logoUrl ? `<p><strong>Logo URL:</strong> ${logoUrl}</p>` : ''}
+        <p><strong>Tool Name:</strong> ${escapeHtml(name)}</p>
+        <p><strong>URL:</strong> ${escapeHtml(url)} (do not click — verify in Django admin first)</p>
+        <p><strong>Category:</strong> ${escapeHtml(category)} → ${escapeHtml(subcategory)}</p>
+        <p><strong>Pricing:</strong> ${escapeHtml(pricing)}</p>
+        <p><strong>App Type:</strong> ${escapeHtml(appType)}</p>
+        ${logoUrl ? `<p><strong>Logo URL:</strong> ${escapeHtml(logoUrl)}</p>` : ''}
         <hr/>
-        <p><strong>Short Description:</strong><br/>${shortDescription}</p>
-        <p><strong>Full Description:</strong><br/>${longDescription}</p>
-        <p><strong>Meta Description:</strong><br/>${metaDescription}</p>
+        <p><strong>Short Description:</strong><br/>${escapeHtml(cleanShortDescription)}</p>
+        <p><strong>Full Description:</strong><br/>${escapeMultiline(cleanLongDescription)}</p>
+        <p><strong>Meta Description:</strong><br/>${escapeHtml(metaDescription)}</p>
         <hr/>
         <p><em>Review in Django admin: open the tool submission, set the status (approved, on hold or rejected) and add a comment for the submitter. Approving publishes the tool automatically.</em></p>
         ${
           process.env.DJANGO_ADMIN_URL
-            ? `<p><a href="${process.env.DJANGO_ADMIN_URL}api/toolsubmission/?q=${encodeURIComponent(name)}">Open submission in Django Admin</a></p>
-        <p><a href="${process.env.DJANGO_ADMIN_URL}api/aitool/${tool.id}/change/">Open tool in Django Admin</a></p>`
+            ? `<p><a href="${process.env.DJANGO_ADMIN_URL}api/toolsubmission/?q=${encodeURIComponent(String(name))}">Open submission in Django Admin</a></p>
+        <p><a href="${process.env.DJANGO_ADMIN_URL}api/aitool/${encodeURIComponent(String(tool.id))}/change/">Open tool in Django Admin</a></p>`
             : ''
         }
       `,
@@ -181,10 +228,10 @@ export async function POST(request: NextRequest) {
     await resend.emails.send({
       from: 'AI CentralHub <noreply@info.ai-centralhub.com>',
       to: submitterEmail,
-      subject: `We received your submission: ${name}`,
+      subject: `We received your submission: ${String(name).slice(0, 100)}`,
       html: `
-        <h2>Thanks for submitting ${name}!</h2>
-        <p>Hi ${submitterName},</p>
+        <h2>Thanks for submitting ${escapeHtml(name)}!</h2>
+        <p>Hi ${escapeHtml(submitterName)},</p>
         <p>We've received your tool submission and our team will review it within 3-5 business days.</p>
         <p><strong>What happens next:</strong></p>
         <ul>
