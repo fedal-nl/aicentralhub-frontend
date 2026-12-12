@@ -17,18 +17,49 @@ import { Review } from '@/types/review'
 import ToolReviews from './ToolReviews'
 import RelatedTools from './RelatedTools'
 import Markdown from '@/components/common/Markdown'
+import type { ToolTaxonomy, TaxonomyLink } from '@/lib/toolTaxonomy'
 import { addUtmParams } from '@/lib/utm'
 import { pricingChipSx } from '@/lib/pricingColors'
 
 interface Props {
   tool: Tool
+  taxonomy: ToolTaxonomy
   reviews: Review[]
   averageRating: number
   relatedTools: Tool[]
 }
 
+// Category/subcategory value in the Tool Details box: a link to its listing
+// page when it could be resolved, plain text otherwise.
+function TaxonomyValue({
+  link,
+  fallback,
+}: {
+  link?: TaxonomyLink
+  fallback: string
+}) {
+  return (
+    <Typography
+      variant="body2"
+      sx={{
+        color: (theme) => theme.customColors.lightText,
+        fontWeight: 600,
+        mt: 0.5,
+      }}>
+      {link ? (
+        <Link href={link.href} style={{ color: '#0E7490' }}>
+          {link.name}
+        </Link>
+      ) : (
+        fallback
+      )}
+    </Typography>
+  )
+}
+
 export default function ToolDetailClient({
   tool,
+  taxonomy,
   reviews,
   averageRating,
   relatedTools,
@@ -113,15 +144,10 @@ export default function ToolDetailClient({
                     }}>
                     Category
                   </Typography>
-                  <Typography
-                    variant="body2"
-                    sx={{
-                      color: (theme) => theme.customColors.lightText,
-                      fontWeight: 600,
-                      mt: 0.5,
-                    }}>
-                    {tool.category}
-                  </Typography>
+                  <TaxonomyValue
+                    link={taxonomy.category}
+                    fallback={tool.category}
+                  />
                 </Box>
 
                 <Box>
@@ -134,15 +160,10 @@ export default function ToolDetailClient({
                     }}>
                     Subcategory
                   </Typography>
-                  <Typography
-                    variant="body2"
-                    sx={{
-                      color: (theme) => theme.customColors.lightText,
-                      fontWeight: 600,
-                      mt: 0.5,
-                    }}>
-                    {tool.subcategory}
-                  </Typography>
+                  <TaxonomyValue
+                    link={taxonomy.subcategory}
+                    fallback={tool.subcategory}
+                  />
                 </Box>
 
                 <Box>

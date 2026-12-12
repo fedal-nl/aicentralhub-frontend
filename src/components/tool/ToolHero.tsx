@@ -2,6 +2,8 @@
 
 import Link from 'next/link'
 import {
+  SxProps,
+  Theme,
   Box,
   Container,
   Typography,
@@ -15,18 +17,34 @@ import ArrowBackIcon from '@mui/icons-material/ArrowBack'
 import FavoriteButton from './FavoriteButton'
 import SubmittedByBadge from './SubmittedByBadge'
 import { Tool } from '@/types/tool'
-import { parentCategories } from '@/data/mockData'
+import type { ToolTaxonomy } from '@/lib/toolTaxonomy'
 import ToolLogo from './ToolLogo'
 import { addUtmParams } from '@/lib/utm'
 import { pricingChipSx } from '@/lib/pricingColors'
 
 interface ToolHeroProps {
   tool: Tool
+  taxonomy: ToolTaxonomy
 }
 
+const breadcrumbLinkSx: SxProps<Theme> = {
+  color: (theme: Theme) => theme.customColors.lightTextSecondary,
+  '&:hover': { color: 'primary.main' },
+}
 
-export default function ToolHero({ tool }: ToolHeroProps) {
-  const parentCat = parentCategories.find((c) => c.name === tool.category)
+const separatorSx: SxProps<Theme> = {
+  color: (theme: Theme) => theme.customColors.lightTextSecondary,
+}
+
+const chipSx: SxProps<Theme> = {
+  fontSize: '0.75rem',
+  background: (theme: Theme) => theme.customColors.lightChipBg,
+  border: (theme: Theme) => `1px solid ${theme.customColors.lightBorder}`,
+  color: (theme: Theme) => theme.customColors.lightTextSecondary,
+}
+
+export default function ToolHero({ tool, taxonomy }: ToolHeroProps) {
+  const { category, subcategory } = taxonomy
 
   return (
     <Box
@@ -53,30 +71,37 @@ export default function ToolHero({ tool }: ToolHeroProps) {
             }}>
             AI Tools
           </Button>
-          {parentCat && (
+          {/* Real links to the category and subcategory listing pages:
+              AI Tools › Audio › Music › Tool */}
+          {category && (
             <>
-              <Typography
-                variant="body2"
-                sx={{
-                  color: (theme) => theme.customColors.lightTextSecondary,
-                }}>
+              <Typography variant="body2" sx={separatorSx}>
                 ›
               </Typography>
               <Button
                 component={Link}
-                href={`/ai-tools/${parentCat.slug}`}
+                href={category.href}
                 size="small"
-                sx={{
-                  color: (theme) => theme.customColors.lightTextSecondary,
-                  '&:hover': { color: 'primary.main' },
-                }}>
-                {tool.category}
+                sx={breadcrumbLinkSx}>
+                {category.name}
               </Button>
             </>
           )}
-          <Typography
-            variant="body2"
-            sx={{ color: (theme) => theme.customColors.lightTextSecondary }}>
+          {subcategory && subcategory.name !== category?.name && (
+            <>
+              <Typography variant="body2" sx={separatorSx}>
+                ›
+              </Typography>
+              <Button
+                component={Link}
+                href={subcategory.href}
+                size="small"
+                sx={breadcrumbLinkSx}>
+                {subcategory.name}
+              </Button>
+            </>
+          )}
+          <Typography variant="body2" sx={separatorSx}>
             ›
           </Typography>
           <Typography
@@ -98,28 +123,30 @@ export default function ToolHero({ tool }: ToolHeroProps) {
               direction="row"
               spacing={1.5}
               sx={{ alignItems: 'center', mb: 2, flexWrap: 'wrap' }}>
-              <Chip
-                label={tool.category}
-                size="small"
-                sx={{
-                  fontSize: '0.75rem',
-                  background: (theme) => theme.customColors.lightChipBg,
-                  border: (theme) =>
-                    `1px solid ${theme.customColors.lightBorder}`,
-                  color: (theme) => theme.customColors.lightTextSecondary,
-                }}
-              />
-              <Chip
-                label={tool.subcategory}
-                size="small"
-                sx={{
-                  fontSize: '0.75rem',
-                  background: (theme) => theme.customColors.lightChipBg,
-                  border: (theme) =>
-                    `1px solid ${theme.customColors.lightBorder}`,
-                  color: (theme) => theme.customColors.lightTextSecondary,
-                }}
-              />
+              {category ? (
+                <Chip
+                  label={category.name}
+                  size="small"
+                  component={Link}
+                  href={category.href}
+                  clickable
+                  sx={chipSx}
+                />
+              ) : (
+                <Chip label={tool.category} size="small" sx={chipSx} />
+              )}
+              {subcategory ? (
+                <Chip
+                  label={subcategory.name}
+                  size="small"
+                  component={Link}
+                  href={subcategory.href}
+                  clickable
+                  sx={chipSx}
+                />
+              ) : (
+                <Chip label={tool.subcategory} size="small" sx={chipSx} />
+              )}
               <Chip
                 label={tool.pricing}
                 size="small"

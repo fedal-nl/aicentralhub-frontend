@@ -6,12 +6,14 @@ import {
   getReviews,
   getValidSlugs,
   getRelatedTools,
+  getCategories,
 } from '@/lib/api'
+import { resolveToolTaxonomy } from '@/lib/toolTaxonomy'
 import ToolHero from '@/components/tool/ToolHero'
 import ToolDetailClient from '@/components/tool/ToolDetailClient'
 import ToolStructuredData from '@/components/structured-data/ToolStructuredData'
 import { Review } from '@/types/review'
-import { Tool } from '@/types/tool'
+import { Category, Tool } from '@/types/tool'
 
 interface Props {
   params: Promise<{ slug: string }>
@@ -107,7 +109,7 @@ export default async function ToolDetailPage({ params }: Props) {
 
   // Reviews and related tools are independent fetches too — parallelize
   // them the same way, each keeping its own fallback-on-error behavior.
-  const [reviews, relatedTools] = await Promise.all([
+  const [reviews, relatedTools, categories] = await Promise.all([
     getReviews({ tool: String(tool.id) }).catch(() => [] as Review[]),
     // Similarity-based; falls back to the old same-subcategory query if the
     // full tool list can't be loaded.
@@ -116,7 +118,15 @@ export default async function ToolDetailPage({ params }: Props) {
         .then((data) => data.results.filter((t: Tool) => t.slug !== slug))
         .catch(() => [] as Tool[]),
     ),
+    // For breadcrumb and category links; cached for an hour.
+    getCategories().catch(() => [] as Category[]),
   ])
+
+  const taxonomy = resolveToolTaxonomy(
+    categories,
+    tool.category,
+    tool.subcategory,
+  )
 
   const averageRating =
     reviews.length > 0
@@ -126,10 +136,11 @@ export default async function ToolDetailPage({ params }: Props) {
 
   return (
     <>
-      <ToolStructuredData tool={tool} />
-      <ToolHero tool={tool} />
+      <ToolStructuredData tool={tool} taxonomy={taxonomy} />
+      <ToolHero tool={tool} taxonomy={taxonomy} />
       <ToolDetailClient
         tool={tool}
+        taxonomy={taxonomy}
         reviews={reviews}
         averageRating={averageRating}
         relatedTools={relatedTools}
