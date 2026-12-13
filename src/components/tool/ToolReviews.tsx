@@ -21,6 +21,7 @@ import LockIcon from '@mui/icons-material/Lock'
 import { Review } from '@/types/review'
 interface ToolReviewsProps {
   toolId: number
+  toolName: string
   reviews: Review[]
   averageRating: number
   reviewCount: number
@@ -28,6 +29,7 @@ interface ToolReviewsProps {
 
 export default function ToolReviews({
   toolId,
+  toolName,
   reviews,
   averageRating,
   reviewCount,
@@ -143,88 +145,107 @@ export default function ToolReviews({
         Ratings & Reviews
       </Typography>
 
+      {/* No reviews yet: a short invitation instead of an empty score,
+          zero counts and five empty bars, which made pages look abandoned. */}
+      {reviewCount === 0 && (
+        <Typography
+          variant="body1"
+          sx={{
+            color: (theme) => theme.customColors.lightTextSecondary,
+            lineHeight: 1.8,
+            mb: 4,
+          }}>
+          No reviews yet. Used {toolName}? Be the first to share your
+          experience and help others decide.
+        </Typography>
+      )}
+
       {/* Rating summary */}
-      <Stack direction={{ xs: 'column', sm: 'row' }} spacing={4} sx={{ mb: 5 }}>
-        <Box sx={{ textAlign: 'center', minWidth: 120 }}>
-          <Typography
-            variant="h2"
-            component="p"
-            sx={{
-              fontWeight: 800,
-              background: (theme) =>
-                `linear-gradient(135deg, ${theme.palette.primary.main}, ${theme.palette.secondary.main})`,
-              WebkitBackgroundClip: 'text',
-              WebkitTextFillColor: 'transparent',
-              backgroundClip: 'text',
-            }}>
-            {reviewCount > 0 ? averageRating.toFixed(1) : '—'}
-          </Typography>
-          <Rating
-            value={averageRating}
-            precision={0.5}
-            readOnly
-            sx={{ color: 'primary.main' }}
-          />
-          <Typography
-            variant="body2"
-            sx={{
-              color: (theme) => theme.customColors.lightTextSecondary,
-              mt: 0.5,
-            }}>
-            {reviewCount} {reviewCount === 1 ? 'review' : 'reviews'}
-          </Typography>
-        </Box>
+      {reviewCount > 0 && (
+        <Stack direction={{ xs: 'column', sm: 'row' }} spacing={4} sx={{ mb: 5 }}>
+          <Box sx={{ textAlign: 'center', minWidth: 120 }}>
+            <Typography
+              variant="h2"
+              component="p"
+              sx={{
+                fontWeight: 800,
+                background: (theme) =>
+                  `linear-gradient(135deg, ${theme.palette.primary.main}, ${theme.palette.secondary.main})`,
+                WebkitBackgroundClip: 'text',
+                WebkitTextFillColor: 'transparent',
+                backgroundClip: 'text',
+              }}>
+              {reviewCount > 0 ? averageRating.toFixed(1) : '—'}
+            </Typography>
+            <Rating
+              value={averageRating}
+              precision={0.5}
+              readOnly
+              sx={{ color: 'primary.main' }}
+            />
+            <Typography
+              variant="body2"
+              sx={{
+                color: (theme) => theme.customColors.lightTextSecondary,
+                mt: 0.5,
+              }}>
+              {reviewCount} {reviewCount === 1 ? 'review' : 'reviews'}
+            </Typography>
+          </Box>
 
-        <Box sx={{ flex: 1 }}>
-          {ratingBreakdown.map(({ star, count, percent }) => (
-            <Stack
-              key={star}
-              direction="row"
-              spacing={1.5}
-              sx={{ alignItems: 'center', mb: 1 }}>
-              <Typography
-                variant="body2"
-                sx={{
-                  color: (theme) => theme.customColors.lightTextSecondary,
-                  minWidth: 10,
-                }}>
-                {star}
-              </Typography>
-              <LinearProgress
-                variant="determinate"
-                value={percent}
-                aria-label={`${star}-star reviews`}
-                sx={{
-                  flex: 1,
-                  height: 8,
-                  borderRadius: 4,
-                  background: (theme) => theme.customColors.lightBorder,
-                  '& .MuiLinearProgress-bar': {
-                    background: (theme) =>
-                      `linear-gradient(135deg, ${theme.palette.primary.main}, ${theme.palette.secondary.main})`,
+          <Box sx={{ flex: 1 }}>
+            {ratingBreakdown.map(({ star, count, percent }) => (
+              <Stack
+                key={star}
+                direction="row"
+                spacing={1.5}
+                sx={{ alignItems: 'center', mb: 1 }}>
+                <Typography
+                  variant="body2"
+                  sx={{
+                    color: (theme) => theme.customColors.lightTextSecondary,
+                    minWidth: 10,
+                  }}>
+                  {star}
+                </Typography>
+                <LinearProgress
+                  variant="determinate"
+                  value={percent}
+                  aria-label={`${star}-star reviews`}
+                  sx={{
+                    flex: 1,
+                    height: 8,
                     borderRadius: 4,
-                  },
-                }}
-              />
-              <Typography
-                variant="body2"
-                sx={{
-                  color: (theme) => theme.customColors.lightTextSecondary,
-                  minWidth: 20,
-                }}>
-                {count}
-              </Typography>
-            </Stack>
-          ))}
-        </Box>
-      </Stack>
+                    background: (theme) => theme.customColors.lightBorder,
+                    '& .MuiLinearProgress-bar': {
+                      background: (theme) =>
+                        `linear-gradient(135deg, ${theme.palette.primary.main}, ${theme.palette.secondary.main})`,
+                      borderRadius: 4,
+                    },
+                  }}
+                />
+                <Typography
+                  variant="body2"
+                  sx={{
+                    color: (theme) => theme.customColors.lightTextSecondary,
+                    minWidth: 20,
+                  }}>
+                  {count}
+                </Typography>
+              </Stack>
+            ))}
+          </Box>
+        </Stack>
+      )}
 
-      <Divider
-        sx={{
-          borderColor: (theme) => theme.customColors.lightBorderSubtle,
-          mb: 4,
-        }}
-      />
+      {reviewCount > 0 && (
+        <Divider
+          sx={{
+            borderColor: (theme) => theme.customColors.lightBorderSubtle,
+            mb: 4,
+          }}
+        />
+      )}
 
       {/* Review list */}
       {reviews.length > 0 && (
