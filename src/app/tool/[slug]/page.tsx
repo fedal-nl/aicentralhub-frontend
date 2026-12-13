@@ -24,12 +24,13 @@ interface Props {
 // table showed it as ƒ). Returning [] prerenders nothing at build time —
 // each page is rendered on its first request and then served from cache.
 //
-// The effective window is the lowest revalidate among this page's fetches:
-// the tool-list pages behind getRelatedTools() are 3600, so pages refresh at
-// most hourly.
+// Pages refresh at most every 5 minutes (matches getToolBySlug), so admin
+// edits show up quickly; Cloudflare caches the result at the edge for the
+// same 5 minutes via the s-maxage header Next.js derives from this value.
+// Related tools come from the hourly tool list and may lag a little longer.
 // New or deleted reviews don't wait for that — the review API routes call
 // revalidatePath() for the tool page after a successful write.
-export const revalidate = 3600
+export const revalidate = 300
 
 export async function generateStaticParams() {
   return []
