@@ -46,6 +46,10 @@ const chipSx: SxProps<Theme> = {
 export default function ToolHero({ tool, taxonomy }: ToolHeroProps) {
   const { category, subcategory } = taxonomy
 
+  // Boolean on purpose: `{tool.rating && (...)}` rendered a literal "0" next
+  // to the Visit button when the backend rating is 0 (React prints numbers).
+  const hasRating = !!tool.rating && (tool.reviewCount ?? 0) > 0
+
   return (
     <Box
       sx={{
@@ -181,7 +185,7 @@ export default function ToolHero({ tool, taxonomy }: ToolHeroProps) {
               {tool.description}
             </Typography>
 
-            {tool.rating && (
+            {hasRating && tool.rating && (
               <Stack
                 direction="row"
                 spacing={1.5}

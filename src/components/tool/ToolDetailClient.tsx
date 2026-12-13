@@ -102,6 +102,7 @@ export default function ToolDetailClient({
 
               <ToolReviews
                 toolId={tool.id}
+                toolName={tool.name}
                 reviews={reviews}
                 averageRating={averageRating}
                 reviewCount={reviews.length}

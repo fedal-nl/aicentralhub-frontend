@@ -77,8 +77,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       description: 'Discover AI tools on AI CentralHub.',
     }
   }
+  // "Features, Pricing & Alternatives" describes what every tool page
+  // actually shows (description, pricing model, related tools). The old
+  // "AI Tool Review" promised a review most pages don't have yet.
   return {
-    title: `${tool.name} — AI Tool Review`,
+    title: `${tool.name}: Features, Pricing & Alternatives`,
     description: resolveDescription(tool),
     alternates: {
       canonical: `/tool/${tool.slug}`,

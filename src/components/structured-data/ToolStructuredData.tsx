@@ -23,16 +23,21 @@ export default function ToolStructuredData({ tool, taxonomy }: Props) {
     description: tool.description,
     applicationCategory: 'AIApplication',
     operatingSystem: tool.appType === 'app' ? 'Android, iOS' : 'Web',
-    offers: {
-      '@type': 'Offer',
-      price: tool.pricing === 'free' ? '0' : undefined,
-      priceCurrency: 'USD',
-      availability: 'https://schema.org/OnlineOnly',
-      description: tool.pricing
-        .split('-')
-        .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-        .join(' '),
-    },
+    // Google requires offers.price. Only free and freemium tools have a
+    // known price (a $0 plan); for paid, trial and contact-for-pricing tools
+    // we don't store a price, so the offer is left out rather than shipped
+    // without one.
+    ...(tool.pricing === 'free' || tool.pricing === 'freemium'
+      ? {
+          offers: {
+            '@type': 'Offer',
+            price: '0',
+            priceCurrency: 'USD',
+            availability: 'https://schema.org/OnlineOnly',
+            description: tool.pricing === 'free' ? 'Free' : 'Free plan available',
+          },
+        }
+      : {}),
     ...(tool.rating && tool.reviewCount && tool.reviewCount > 0
       ? {
           aggregateRating: {
