@@ -81,10 +81,12 @@ export async function getTools(
 export async function getToolBySlug(slug: string): Promise<Tool | null> {
   const res = await fetch(`${BASE_URL}/api/tools/${slug}/`, {
     headers,
-    next: { revalidate: 86400 }, // 1 hour → 24 hours. Tool details rarely
-    // change post-approval, so a longer window collapses repeat crawler
-    // hits within the same day into cache serves instead of fresh
-    // function invocations — this is the main lever left on Active CPU.
+    // 5 minutes, so edits in Django admin (logo, description, category)
+    // show on the tool page within minutes. This used to be 24 hours to save
+    // Vercel CPU, which meant edits took up to a day to appear. Repeat
+    // crawler hits are now absorbed by Cloudflare's edge cache (cache rule
+    // on /tool/*), so the shorter window costs little on Hostinger.
+    next: { revalidate: 300 },
   })
 
   if (res.status === 404) return null
