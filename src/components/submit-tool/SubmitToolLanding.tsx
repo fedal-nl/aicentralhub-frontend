@@ -231,7 +231,7 @@ export default function SubmitToolLanding() {
                       fontSize="small"
                       sx={{
                         mt: '3px',
-                        color: (theme) => theme.customColors.lightAccent,
+                        color: (theme) => theme.customColors.lightSuccess,
                       }}
                     />
                     <Typography variant="body2" sx={textSx}>
@@ -265,7 +265,7 @@ export default function SubmitToolLanding() {
                       fontSize="small"
                       sx={{
                         mt: '3px',
-                        color: (theme) => theme.customColors.lightTextSecondary,
+                        color: (theme) => theme.customColors.lightError,
                       }}
                     />
                     <Typography variant="body2" sx={textSx}>
