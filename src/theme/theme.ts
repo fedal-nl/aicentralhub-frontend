@@ -13,6 +13,7 @@ declare module '@mui/material/styles' {
       lightChipBg: string
       lightAccent: string
       lightError: string
+      lightSuccess: string
     }
   }
   interface ThemeOptions {
@@ -26,6 +27,7 @@ declare module '@mui/material/styles' {
       lightChipBg?: string
       lightAccent?: string
       lightError?: string
+      lightSuccess?: string
     }
   }
 }
@@ -66,6 +68,8 @@ const theme = createTheme({
     // 2.8:1 — fine on the dark theme, too faint as text on light sections.
     lightAccent: '#0E7490',
     lightError: '#DC2626',
+    // Green for success/approved states on light sections (5.0:1 on white).
+    lightSuccess: '#15803D',
   },
   typography: {
     fontFamily: '"Space Grotesk", sans-serif',
