@@ -20,10 +20,10 @@ import {
 } from '@mui/material'
 import { Theme } from '@mui/material/styles'
 import SendIcon from '@mui/icons-material/Send'
-import LockIcon from '@mui/icons-material/Lock'
 import CheckCircleIcon from '@mui/icons-material/CheckCircle'
 import { useSession } from 'next-auth/react'
 import { Category } from '@/types/tool'
+import SubmitToolLanding from './SubmitToolLanding'
 import {
   SHORT_DESC_MIN,
   SHORT_DESC_MAX,
@@ -193,136 +193,9 @@ export default function SubmitToolPageClient() {
 
   if (status === 'loading') return null
 
-  if (!isLoggedIn) {
-    return (
-      <Box
-        sx={{
-          background: (theme) => theme.customColors.lightBgAlt,
-          minHeight: '100vh',
-        }}>
-        <Box
-          sx={{
-            background: (theme) => theme.customColors.lightBg,
-            borderBottom: (theme) =>
-              `1px solid ${theme.customColors.lightBorderSubtle}`,
-            py: 8,
-          }}>
-          <Container maxWidth="xl">
-            <Typography
-              variant="overline"
-              sx={{
-                color: 'primary.main',
-                fontWeight: 700,
-                letterSpacing: '0.15em',
-              }}>
-              Directory
-            </Typography>
-            <Typography
-              variant="h3"
-              sx={{
-                fontWeight: 800,
-                color: (theme) => theme.customColors.lightText,
-                mt: 0.5,
-              }}>
-              Submit a Tool
-            </Typography>
-            <Typography
-              variant="body1"
-              sx={{
-                color: (theme) => theme.customColors.lightTextSecondary,
-                mt: 1,
-                maxWidth: 560,
-                lineHeight: 1.8,
-              }}>
-              Share your AI tool with thousands of users on AI CentralHub.
-            </Typography>
-          </Container>
-        </Box>
-        <Container maxWidth="sm" sx={{ py: 10 }}>
-          <Box
-            sx={{
-              background: (theme) => theme.customColors.lightBg,
-              border: (theme) => `1px solid ${theme.customColors.lightBorder}`,
-              borderRadius: '16px',
-              boxShadow: '0 2px 8px rgba(0,0,0,0.06)',
-              p: 6,
-              textAlign: 'center',
-            }}>
-            <Box
-              sx={{
-                width: 64,
-                height: 64,
-                borderRadius: '16px',
-                background: (theme) => `${theme.palette.primary.main}22`,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                color: 'primary.main',
-                mx: 'auto',
-                mb: 3,
-              }}>
-              <LockIcon sx={{ fontSize: 28 }} />
-            </Box>
-            <Typography
-              variant="h5"
-              sx={{
-                fontWeight: 800,
-                color: (theme) => theme.customColors.lightText,
-                mb: 1.5,
-              }}>
-              Login Required
-            </Typography>
-            <Typography
-              variant="body1"
-              sx={{
-                color: (theme) => theme.customColors.lightTextSecondary,
-                mb: 4,
-                lineHeight: 1.8,
-              }}>
-              You need to be logged in to submit a tool. Create a free account
-              or log in to get started.
-            </Typography>
-            <Stack
-              direction="row"
-              spacing={2}
-              sx={{ justifyContent: 'center' }}>
-              <Button
-                component={Link}
-                href="/login"
-                variant="outlined"
-                sx={{
-                  fontWeight: 700,
-                  borderRadius: '10px',
-                  px: 4,
-                  borderColor: (theme) => theme.customColors.lightBorder,
-                  color: (theme) => theme.customColors.lightText,
-                  '&:hover': {
-                    borderColor: 'primary.main',
-                    color: 'primary.main',
-                  },
-                }}>
-                Login
-              </Button>
-              <Button
-                component={Link}
-                href="/signup"
-                variant="contained"
-                sx={{
-                  fontWeight: 700,
-                  borderRadius: '10px',
-                  px: 4,
-                  background: (theme) =>
-                    `linear-gradient(135deg, ${theme.palette.primary.main}, ${theme.palette.secondary.main})`,
-                  color: '#fff',
-                }}>
-                Sign Up Free
-              </Button>
-            </Stack>
-          </Box>
-        </Container>
-      </Box>
-    )
-  }
+  // Normally unreachable: the page renders SubmitToolLanding for visitors
+  // without a session. Kept for a session that expires while the form is open.
+  if (!isLoggedIn) return <SubmitToolLanding />
 
   if (submitted) {
     return (
