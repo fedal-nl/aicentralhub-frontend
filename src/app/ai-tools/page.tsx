@@ -4,6 +4,7 @@ import ToolsPageClient from '@/components/ai-tools/ToolsPageClient'
 import ToolsListStructuredData from '@/components/structured-data/ToolsListStructuredData'
 import { getTools } from '@/lib/api'
 import { getTotalToolCount, formatToolCount } from '@/lib/toolCount'
+import { normalizePricing } from '@/lib/pricingColors'
 
 export async function generateMetadata(): Promise<Metadata> {
   const count = await getTotalToolCount()
@@ -28,7 +29,7 @@ export default async function AIToolsPage({ searchParams }: AIToolsPageProps) {
   const search = firstParam(params.search)
   const category = firstParam(params.category)
   const subcategory = firstParam(params.subcategory)
-  const pricing = firstParam(params.pricing)
+  const pricing = normalizePricing(firstParam(params.pricing))
   const sort = firstParam(params.sort)
 
   const count = await getTotalToolCount()

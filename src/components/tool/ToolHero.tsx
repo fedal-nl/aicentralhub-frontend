@@ -20,7 +20,7 @@ import { Tool } from '@/types/tool'
 import type { ToolTaxonomy } from '@/lib/toolTaxonomy'
 import ToolLogo from './ToolLogo'
 import { addUtmParams } from '@/lib/utm'
-import { pricingChipSx } from '@/lib/pricingColors'
+import { pricingChipSx, pricingLabel } from '@/lib/pricingColors'
 
 interface ToolHeroProps {
   tool: Tool
@@ -152,7 +152,7 @@ export default function ToolHero({ tool, taxonomy }: ToolHeroProps) {
                 <Chip label={tool.subcategory} size="small" sx={chipSx} />
               )}
               <Chip
-                label={tool.pricing}
+                label={pricingLabel(tool.pricing)}
                 size="small"
                 sx={{
                   fontSize: '0.75rem',

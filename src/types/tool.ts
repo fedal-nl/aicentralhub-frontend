@@ -7,7 +7,7 @@ export interface Tool {
   longDescription?: string
   category: string
   subcategory: string
-  pricing: 'free' | 'freemium' | 'paid' | 'free-trial' | 'contact-for-pricing'
+  pricing: 'free' | 'freemium' | 'paid' | 'trial' | 'contact-for-pricing'
   appType: string
   tags?: string
   logo?: string

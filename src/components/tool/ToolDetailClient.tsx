@@ -19,7 +19,7 @@ import RelatedTools from './RelatedTools'
 import Markdown from '@/components/common/Markdown'
 import type { ToolTaxonomy, TaxonomyLink } from '@/lib/toolTaxonomy'
 import { addUtmParams } from '@/lib/utm'
-import { pricingChipSx } from '@/lib/pricingColors'
+import { pricingChipSx, pricingLabel } from '@/lib/pricingColors'
 
 interface Props {
   tool: Tool
@@ -179,12 +179,7 @@ export default function ToolDetailClient({
                   </Typography>
                   <Box sx={{ mt: 0.5 }}>
                     <Chip
-                      label={tool.pricing
-                        .split('-')
-                        .map(
-                          (w: string) => w.charAt(0).toUpperCase() + w.slice(1),
-                        )
-                        .join(' ')}
+                      label={pricingLabel(tool.pricing)}
                       size="small"
                       sx={{
                         fontWeight: 600,
