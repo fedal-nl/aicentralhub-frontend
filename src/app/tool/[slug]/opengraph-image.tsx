@@ -1,5 +1,6 @@
 import { ImageResponse } from 'next/og'
 import { getToolBySlug } from '@/lib/api'
+import { pricingLabel } from '@/lib/pricingColors'
 
 export const runtime = 'nodejs'
 // Cache the rendered PNG for a day instead of re-running getToolBySlug() and
@@ -27,7 +28,7 @@ const pricingColor: Record<string, string> = {
   free: '#00D4FF',
   freemium: '#7B2FFF',
   paid: '#FF6B6B',
-  'free-trial': '#00E5A0',
+  trial: '#00E5A0',
   'contact-for-pricing': '#FF9500',
 }
 
@@ -58,10 +59,7 @@ export default async function OGImage({ params }: Props) {
   }
 
   const color = pricingColor[tool.pricing] ?? '#00D4FF'
-  const pricingLabel = tool.pricing
-    .split('-')
-    .map((w: string) => w.charAt(0).toUpperCase() + w.slice(1))
-    .join(' ')
+  const pricingText = pricingLabel(tool.pricing)
 
   return new ImageResponse(
     <div
@@ -139,7 +137,7 @@ export default async function OGImage({ params }: Props) {
               fontSize: '18px',
               fontWeight: 600,
             }}>
-            {pricingLabel}
+            {pricingText}
           </div>
         </div>
 

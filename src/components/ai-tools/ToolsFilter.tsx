@@ -18,6 +18,7 @@ import ClearIcon from '@mui/icons-material/Clear'
 import GridViewIcon from '@mui/icons-material/GridView'
 import ViewListIcon from '@mui/icons-material/ViewList'
 import { Category } from '@/types/tool'
+import { PRICING_VALUES, pricingLabel } from '@/lib/pricingColors'
 
 interface ToolsFilterProps {
   search: string
@@ -35,14 +36,7 @@ interface ToolsFilterProps {
   onViewChange: (value: 'grid' | 'list') => void
 }
 
-const pricingOptions = [
-  'all',
-  'free',
-  'freemium',
-  'paid',
-  'free-trial',
-  'contact-for-pricing',
-]
+const pricingOptions = ['all', ...PRICING_VALUES]
 
 // Compound sort strings — each pairs the primary key with `name` as a
 // stable secondary key so tied values (e.g. rating=0, review_count=0,
@@ -226,14 +220,7 @@ export default function ToolsFilter({
             {pricingOptions.map((option) => (
               <Chip
                 key={option}
-                label={
-                  option === 'all'
-                    ? 'All'
-                    : option
-                        .split('-')
-                        .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-                        .join(' ')
-                }
+                label={option === 'all' ? 'All' : pricingLabel(option)}
                 size="small"
                 onClick={() => onPricingChange(option)}
                 sx={{
@@ -316,14 +303,7 @@ export default function ToolsFilter({
           {pricingOptions.map((option) => (
             <Chip
               key={option}
-              label={
-                option === 'all'
-                  ? 'All'
-                  : option
-                      .split('-')
-                      .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-                      .join(' ')
-              }
+              label={option === 'all' ? 'All' : pricingLabel(option)}
               size="small"
               onClick={() => onPricingChange(option)}
               sx={{

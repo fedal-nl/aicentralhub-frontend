@@ -18,6 +18,7 @@ import ToolsList from './ToolsList'
 import ToolGridSkeleton from '@/components/skeletons/ToolGridSkeleton'
 import ToolListSkeleton from '@/components/skeletons/ToolListSkeleton'
 import { Tool } from '@/types/tool'
+import { normalizePricing } from '@/lib/pricingColors'
 
 interface Props {
   initialTools: Tool[]
@@ -35,7 +36,9 @@ export default function ToolsPageClient({ initialTools, initialCount }: Props) {
   const [subcategory, setSubcategory] = useState(
     searchParams.get('subcategory') ?? '',
   )
-  const [pricing, setPricing] = useState(searchParams.get('pricing') ?? 'all')
+  const [pricing, setPricing] = useState(
+    normalizePricing(searchParams.get('pricing')) ?? 'all',
+  )
   const [sort, setSort] = useState(searchParams.get('sort') ?? '')
   const [view, setView] = useState<'grid' | 'list'>('grid')
   const [page, setPage] = useState(1)

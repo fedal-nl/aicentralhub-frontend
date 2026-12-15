@@ -9,6 +9,7 @@ import {
   getCategories,
 } from '@/lib/api'
 import { resolveToolTaxonomy } from '@/lib/toolTaxonomy'
+import { pricingLabel } from '@/lib/pricingColors'
 import ToolHero from '@/components/tool/ToolHero'
 import ToolDetailClient from '@/components/tool/ToolDetailClient'
 import ToolStructuredData from '@/components/structured-data/ToolStructuredData'
@@ -47,11 +48,7 @@ export async function generateStaticParams() {
 // identical, wrong description. description is the field that's actually
 // populated per-tool. Revisit this ordering once the backend data is fixed.
 function buildFallbackDescription(tool: Tool): string {
-  const pricingLabel = tool.pricing
-    .split('-')
-    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-    .join(' ')
-  return `${tool.name} is a ${pricingLabel} AI tool in the ${tool.category} category. Explore ${tool.name} and thousands of other AI tools on AI CentralHub.`
+  return `${tool.name} is a ${pricingLabel(tool.pricing)} AI tool in the ${tool.category} category. Explore ${tool.name} and thousands of other AI tools on AI CentralHub.`
 }
 
 function resolveDescription(tool: Tool): string {

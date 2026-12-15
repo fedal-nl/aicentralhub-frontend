@@ -1,10 +1,40 @@
 import { Tool } from '@/types/tool'
 
+// Pricing values exactly as the backend stores them (AITool.pricing_model).
+// The /ai-tools filter, the submit form and the pricing chips all use this
+// list, so the site only offers values the backend can actually match.
+export const PRICING_VALUES: Tool['pricing'][] = [
+  'free',
+  'freemium',
+  'paid',
+  'trial',
+  'contact-for-pricing',
+]
+
+// Display names. The backend stores a free trial as "trial"; the site shows
+// it as "Free Trial", like the Django admin label.
+const PRICING_LABELS: Record<Tool['pricing'], string> = {
+  free: 'Free',
+  freemium: 'Freemium',
+  paid: 'Paid',
+  trial: 'Free Trial',
+  'contact-for-pricing': 'Contact For Pricing',
+}
+
+// Links and bookmarks from before this fix use ?pricing=free-trial, which
+// the backend doesn't store. Map it to "trial" so they still show results.
+export const normalizePricing = (
+  value?: string | null,
+): string | undefined => {
+  if (!value) return undefined
+  return value === 'free-trial' ? 'trial' : value
+}
+
 export const pricingColor: Record<Tool['pricing'], string> = {
   free: '#00D4FF',
   freemium: '#7B2FFF',
   paid: '#FF6B6B',
-  'free-trial': '#00E5A0',
+  trial: '#00E5A0',
   'contact-for-pricing': '#FF9500',
 }
 
@@ -15,7 +45,7 @@ export const pricingTextOnLight: Record<Tool['pricing'], string> = {
   free: '#0E7490',
   freemium: '#6D28D9',
   paid: '#B91C1C',
-  'free-trial': '#047857',
+  trial: '#047857',
   'contact-for-pricing': '#92400E',
 }
 
@@ -32,7 +62,9 @@ export const pricingChipSx = (pricing: Tool['pricing']) => {
   }
 }
 
-export const pricingLabel = (pricing: Tool['pricing']) =>
+// A value the backend adds later falls back to title case.
+export const pricingLabel = (pricing: string) =>
+  PRICING_LABELS[pricing as Tool['pricing']] ??
   pricing
     .split('-')
     .map((w) => w.charAt(0).toUpperCase() + w.slice(1))

@@ -33,14 +33,9 @@ import {
   visibleLength,
   validateDescriptions,
 } from '@/lib/descriptionRules'
+import { PRICING_VALUES, pricingLabel } from '@/lib/pricingColors'
 
-const pricingOptions = [
-  'free',
-  'freemium',
-  'paid',
-  'free-trial',
-  'contact-for-pricing',
-]
+const pricingOptions = PRICING_VALUES
 const appTypeOptions = ['website', 'app', 'chrome-extension', 'api']
 const steps = ['Tool Information', 'Details & Pricing', 'SEO & Submit']
 
@@ -485,10 +480,7 @@ export default function SubmitToolPageClient() {
                     <MenuItem value="">Select Pricing *</MenuItem>
                     {pricingOptions.map((option) => (
                       <MenuItem key={option} value={option}>
-                        {option
-                          .split('-')
-                          .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-                          .join(' ')}
+                        {pricingLabel(option)}
                       </MenuItem>
                     ))}
                   </Select>
@@ -598,10 +590,7 @@ export default function SubmitToolPageClient() {
                     },
                     {
                       label: 'Pricing',
-                      value: pricing
-                        .split('-')
-                        .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-                        .join(' '),
+                      value: pricingLabel(pricing),
                     },
                     {
                       label: 'App Type',
