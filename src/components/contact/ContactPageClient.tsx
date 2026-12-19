@@ -18,17 +18,27 @@ import {
   FormControl,
   InputLabel,
   FormHelperText,
+  Alert,
+  AlertTitle,
 } from '@mui/material'
+import Link from 'next/link'
 import { Theme } from '@mui/material/styles'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import SendIcon from '@mui/icons-material/Send'
 import EmailIcon from '@mui/icons-material/Email'
+import ArrowForwardIcon from '@mui/icons-material/ArrowForward'
 
 interface ContactPageClientProps {
   toolCountLabel: string
 }
 
+// New tools go through /submit-tool. This reason exists so people looking
+// for a "submit" option find it here and get sent there; the form can't be
+// sent with it.
+const NEW_TOOL_REASON = 'Submit a new tool'
+
 const contactReasons = [
+  NEW_TOOL_REASON,
   'General Inquiry',
   'Feedback',
   'Existing Tool Update Request',
@@ -67,7 +77,9 @@ export default function ContactPageClient({
   const [sending, setSending] = useState(false)
   const [error, setError] = useState('')
 
-  const isFormValid = name && isValidEmail(email) && reason && message
+  const isNewToolReason = reason === NEW_TOOL_REASON
+  const isFormValid =
+    name && isValidEmail(email) && reason && !isNewToolReason && message
 
   const faqs = [
     {
@@ -194,8 +206,19 @@ export default function ContactPageClient({
               maxWidth: 560,
               lineHeight: 1.8,
             }}>
-            Have a question, suggestion or want to submit your tool? We&apos;d
-            love to hear from you.
+            Have a question, feedback or a partnership idea? We&apos;d love to
+            hear from you. Want to list your AI tool? Use our{' '}
+            <Box
+              component={Link}
+              href="/submit-tool"
+              sx={{
+                color: (theme) => theme.customColors.lightAccent,
+                fontWeight: 600,
+                textDecoration: 'underline',
+              }}>
+              Submit a Tool
+            </Box>{' '}
+            page.
           </Typography>
           <Typography
             variant="caption"
@@ -258,6 +281,33 @@ export default function ContactPageClient({
                   Send us a message
                 </Typography>
               </Stack>
+
+              {!submitted && (
+                <Alert
+                  severity="info"
+                  sx={{
+                    mb: 3,
+                    borderRadius: '10px',
+                    alignItems: 'flex-start',
+                  }}>
+                  <AlertTitle sx={{ fontWeight: 700 }}>
+                    Want to list your AI tool?
+                  </AlertTitle>
+                  We only review new tools through our submit page. Tools sent
+                  through this form are not added.
+                  <Box sx={{ mt: 1.5 }}>
+                    <Button
+                      component={Link}
+                      href="/submit-tool"
+                      size="small"
+                      variant="outlined"
+                      endIcon={<ArrowForwardIcon />}
+                      sx={{ fontWeight: 700, borderRadius: '8px' }}>
+                      Submit a Tool
+                    </Button>
+                  </Box>
+                </Alert>
+              )}
 
               {submitted ? (
                 <Box sx={{ textAlign: 'center', py: 6 }}>
@@ -389,45 +439,99 @@ export default function ContactPageClient({
                     </Grid>
                   </Grid>
 
-                  {/* Message */}
-                  <TextField
-                    label={
-                      <>
-                        Message <RequiredMark />
-                      </>
-                    }
-                    value={message}
-                    onChange={(e) => setMessage(e.target.value)}
-                    fullWidth
-                    multiline
-                    rows={6}
-                    sx={textFieldSx}
-                  />
+                  {isNewToolReason ? (
+                    <Box
+                      sx={{
+                        border: (theme) =>
+                          `1px solid ${theme.customColors.lightBorder}`,
+                        borderRadius: '12px',
+                        background: (theme) => theme.customColors.lightBgAlt,
+                        p: 3,
+                      }}>
+                      <Typography
+                        variant="body1"
+                        sx={{
+                          fontWeight: 700,
+                          color: (theme) => theme.customColors.lightText,
+                          mb: 1,
+                        }}>
+                        Please use our submit page
+                      </Typography>
+                      <Typography
+                        variant="body2"
+                        sx={{
+                          color: (theme) =>
+                            theme.customColors.lightTextSecondary,
+                          lineHeight: 1.7,
+                          mb: 2,
+                        }}>
+                        New tools are only reviewed through the Submit a Tool
+                        page. It takes a few minutes, and you can follow the
+                        review status in your dashboard.
+                      </Typography>
+                      <Button
+                        component={Link}
+                        href="/submit-tool"
+                        variant="contained"
+                        endIcon={<ArrowForwardIcon />}
+                        sx={{
+                          fontWeight: 700,
+                          borderRadius: '10px',
+                          px: 3,
+                          background: (theme) =>
+                            `linear-gradient(135deg, ${theme.palette.primary.main}, ${theme.palette.secondary.main})`,
+                          color: '#fff',
+                          '&:hover': {
+                            background: (theme) =>
+                              `linear-gradient(135deg, ${theme.palette.primary.dark}, ${theme.palette.secondary.dark})`,
+                          },
+                        }}>
+                        Go to Submit a Tool
+                      </Button>
+                    </Box>
+                  ) : (
+                    <>
+                      {/* Message */}
+                      <TextField
+                        label={
+                          <>
+                            Message <RequiredMark />
+                          </>
+                        }
+                        value={message}
+                        onChange={(e) => setMessage(e.target.value)}
+                        fullWidth
+                        multiline
+                        rows={6}
+                        sx={textFieldSx}
+                      />
 
-                  <Button
-                    onClick={handleSubmit}
-                    variant="contained"
-                    disabled={!isFormValid || sending}
-                    endIcon={<SendIcon />}
-                    sx={{
-                      fontWeight: 700,
-                      borderRadius: '10px',
-                      alignSelf: 'flex-start',
-                      px: 4,
-                      background: (theme) =>
-                        `linear-gradient(135deg, ${theme.palette.primary.main}, ${theme.palette.secondary.main})`,
-                      color: '#fff',
-                      '&:hover': {
-                        background: (theme) =>
-                          `linear-gradient(135deg, ${theme.palette.primary.dark}, ${theme.palette.secondary.dark})`,
-                      },
-                      '&.Mui-disabled': {
-                        background: 'rgba(255,255,255,0.08)',
-                        color: 'text.secondary',
-                      },
-                    }}>
-                    {sending ? 'Sending...' : 'Send Message'}
-                  </Button>
+                      <Button
+                        onClick={handleSubmit}
+                        variant="contained"
+                        disabled={!isFormValid || sending}
+                        endIcon={<SendIcon />}
+                        sx={{
+                          fontWeight: 700,
+                          borderRadius: '10px',
+                          alignSelf: 'flex-start',
+                          px: 4,
+                          background: (theme) =>
+                            `linear-gradient(135deg, ${theme.palette.primary.main}, ${theme.palette.secondary.main})`,
+                          color: '#fff',
+                          '&:hover': {
+                            background: (theme) =>
+                              `linear-gradient(135deg, ${theme.palette.primary.dark}, ${theme.palette.secondary.dark})`,
+                          },
+                          '&.Mui-disabled': {
+                            background: 'rgba(255,255,255,0.08)',
+                            color: 'text.secondary',
+                          },
+                        }}>
+                        {sending ? 'Sending...' : 'Send Message'}
+                      </Button>
+                    </>
+                  )}
 
                   {error && (
                     <Typography
