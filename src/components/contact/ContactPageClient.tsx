@@ -289,8 +289,23 @@ export default function ContactPageClient({
                     mb: 3,
                     borderRadius: '10px',
                     alignItems: 'flex-start',
+                    // The site theme is dark mode, so the default info Alert
+                    // renders dark. Keep it white like the form card.
+                    background: (theme) => theme.customColors.lightBg,
+                    border: (theme) =>
+                      `1px solid ${theme.customColors.lightBorder}`,
+                    borderLeft: (theme) =>
+                      `4px solid ${theme.customColors.lightAccent}`,
+                    color: (theme) => theme.customColors.lightTextSecondary,
+                    '& .MuiAlert-icon': {
+                      color: (theme) => theme.customColors.lightAccent,
+                    },
                   }}>
-                  <AlertTitle sx={{ fontWeight: 700 }}>
+                  <AlertTitle
+                    sx={{
+                      fontWeight: 700,
+                      color: (theme) => theme.customColors.lightText,
+                    }}>
                     Want to list your AI tool?
                   </AlertTitle>
                   We only review new tools through our submit page. Tools sent
@@ -302,7 +317,18 @@ export default function ContactPageClient({
                       size="small"
                       variant="outlined"
                       endIcon={<ArrowForwardIcon />}
-                      sx={{ fontWeight: 700, borderRadius: '8px' }}>
+                      sx={{
+                        fontWeight: 700,
+                        borderRadius: '8px',
+                        color: (theme) => theme.customColors.lightAccent,
+                        borderColor: (theme) => theme.customColors.lightAccent,
+                        '&:hover': {
+                          borderColor: (theme) =>
+                            theme.customColors.lightAccent,
+                          background: (theme) =>
+                            `${theme.customColors.lightAccent}0F`,
+                        },
+                      }}>
                       Submit a Tool
                     </Button>
                   </Box>
