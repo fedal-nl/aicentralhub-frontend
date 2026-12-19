@@ -114,7 +114,7 @@ export default function SubmitToolLanding() {
           <Typography
             variant="overline"
             sx={{
-              color: 'primary.main',
+              color: (theme) => theme.customColors.lightAccent,
               fontWeight: 700,
               letterSpacing: '0.15em',
             }}>
@@ -135,7 +135,17 @@ export default function SubmitToolLanding() {
             submission is reviewed by our team, so the directory stays useful
             for the people looking for tools like yours.
           </Typography>
-          <Stack direction="row" spacing={2} sx={{ mt: 4, flexWrap: 'wrap' }}>
+          {/* Stacked full-width on phones, side by side from sm up. gap
+              instead of spacing: spacing adds a left margin to the second
+              button, which shifted it right when the row wrapped. */}
+          <Stack
+            direction={{ xs: 'column', sm: 'row' }}
+            sx={{
+              mt: 4,
+              gap: 2,
+              alignItems: { xs: 'stretch', sm: 'center' },
+              maxWidth: { xs: 400, sm: 'none' },
+            }}>
             <Button
               onClick={goToLogin}
               variant="contained"
@@ -161,8 +171,8 @@ export default function SubmitToolLanding() {
                 borderColor: (theme) => theme.customColors.lightBorder,
                 color: (theme) => theme.customColors.lightText,
                 '&:hover': {
-                  borderColor: 'primary.main',
-                  color: 'primary.main',
+                  borderColor: (theme) => theme.customColors.lightAccent,
+                  color: (theme) => theme.customColors.lightAccent,
                 },
               }}>
               Create a free account
@@ -182,7 +192,10 @@ export default function SubmitToolLanding() {
               <Box sx={cardSx}>
                 <Typography
                   variant="overline"
-                  sx={{ color: 'primary.main', fontWeight: 700 }}>
+                  sx={{
+                    color: (theme) => theme.customColors.lightAccent,
+                    fontWeight: 700,
+                  }}>
                   Step {index + 1}
                 </Typography>
                 <Typography
@@ -312,7 +325,10 @@ export default function SubmitToolLanding() {
             <Box
               component={Link}
               href="/contact"
-              sx={{ color: 'primary.main', fontWeight: 600 }}>
+              sx={{
+                color: (theme) => theme.customColors.lightAccent,
+                fontWeight: 600,
+              }}>
               contact form
             </Box>
             .
