@@ -1,5 +1,7 @@
 'use client'
 
+import { Fragment, ReactNode } from 'react'
+import Link from 'next/link'
 import { Box, Container, Typography, Stack } from '@mui/material'
 
 interface Section {
@@ -16,6 +18,40 @@ interface PolicyContent {
 
 interface Props {
   content: PolicyContent
+}
+
+const LINK_COLOR = '#0E7490' // theme.customColors.lightAccent
+const MARKDOWN_LINK = /\[([^\]]+)\]\(([^)\s]+)\)/g
+
+// Paragraphs are plain strings. A [label](href) in the text becomes a link:
+// internal paths use next/link, anything else opens in a new tab.
+function renderParagraph(text: string): ReactNode {
+  const parts: ReactNode[] = []
+  let last = 0
+  for (const match of text.matchAll(MARKDOWN_LINK)) {
+    const [whole, label, href] = match
+    const start = match.index ?? 0
+    if (start > last) parts.push(text.slice(last, start))
+    parts.push(
+      href.startsWith('/') ? (
+        <Link key={start} href={href} style={{ color: LINK_COLOR }}>
+          {label}
+        </Link>
+      ) : (
+        <a
+          key={start}
+          href={href}
+          target="_blank"
+          rel="noopener noreferrer"
+          style={{ color: LINK_COLOR }}>
+          {label}
+        </a>
+      ),
+    )
+    last = start + whole.length
+  }
+  if (last < text.length) parts.push(text.slice(last))
+  return <Fragment>{parts}</Fragment>
 }
 
 export default function PolicyPageClient({ content }: Props) {
@@ -37,7 +73,7 @@ export default function PolicyPageClient({ content }: Props) {
           <Typography
             variant="overline"
             sx={{
-              color: 'primary.main',
+              color: (theme) => theme.customColors.lightAccent,
               fontWeight: 700,
               letterSpacing: '0.15em',
             }}>
@@ -106,7 +142,7 @@ export default function PolicyPageClient({ content }: Props) {
                         color: (theme) => theme.customColors.lightTextSecondary,
                         lineHeight: 1.9,
                       }}>
-                      {paragraph}
+                      {renderParagraph(paragraph)}
                     </Typography>
                   ))}
                 </Stack>

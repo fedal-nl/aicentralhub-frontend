@@ -32,6 +32,7 @@ const baseFooterLinks: Record<string, { label: string; href: string }[]> = {
   Support: [
     { label: 'About Us', href: '/about' },
     { label: 'Contact Us', href: '/contact' },
+    { label: 'Terms of Use', href: '/terms' },
     { label: 'Privacy Policy', href: '/privacy-policy' },
     { label: 'Cookies Policy', href: '/cookies-policy' },
   ],

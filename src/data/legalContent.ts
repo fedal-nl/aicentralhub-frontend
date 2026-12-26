@@ -212,3 +212,151 @@ export const cookiesPolicyContent = {
     },
   ],
 }
+
+export const termsOfUseContent = {
+  title: 'Terms of Use',
+  lastUpdated: 'December 2026',
+  introduction:
+    'These Terms of Use apply to your use of AI CentralHub at ai-centralhub.com ("we", "us" or "our"). By using the website, creating an account, submitting a tool or posting a review, you agree to these terms. If you do not agree, please do not use the website.',
+
+  sections: [
+    {
+      title: 'Who We Are',
+      content: [
+        'AI CentralHub is operated by The Webdux, the Netherlands, registered with the Dutch Chamber of Commerce (KvK) under number 99800942. You can reach us at info@ai-centralhub.com or through our [contact form](/contact). The full company details of The Webdux, including its address, are published at [thewebdux.com](https://thewebdux.com/).',
+      ],
+    },
+    {
+      title: 'Our Service',
+      content: [
+        'AI CentralHub is a free directory that helps people find and compare AI tools. We do not sell AI tools or subscriptions, and we do not handle purchases for third-party services. Listings are based on information from tool makers, submitters and publicly available sources.',
+        'We may change, add or remove features of the website at any time, and we do not guarantee that the website will always be available or free of errors.',
+      ],
+    },
+    {
+      title: 'Listings Are Information, Not Endorsements',
+      content: [
+        'Listings are provided for information only. A listing is not an endorsement, recommendation or guarantee of a tool, its quality, its safety or its suitability for your purpose.',
+        'We try to keep listings accurate, but tools change often. Pricing, features, availability and other details may be out of date or incomplete. Always check the tool’s own website before you sign up, pay or rely on it.',
+        'We are not affiliated with the tools listed in the directory unless we clearly say so.',
+      ],
+    },
+    {
+      title: 'Third-Party Tools and Websites',
+      content: [
+        'The tools in our directory are made and run independently by other companies and individuals. When you visit or use a tool, you leave AI CentralHub and that tool’s own terms and privacy policy apply.',
+        'We have no control over third-party tools or websites and are not responsible for their content, availability, security, data practices, pricing or any purchase or agreement you make with them. You use third-party tools at your own discretion and risk.',
+      ],
+    },
+    {
+      title: 'AI-Generated Output',
+      content: [
+        'AI tools can produce content that is inaccurate, incomplete, misleading, biased or inappropriate. We do not guarantee the accuracy, quality or suitability of anything a third-party AI tool generates.',
+        'Check AI-generated output yourself before you rely on it, publish it or act on it, especially for legal, medical, financial or other important decisions.',
+      ],
+    },
+    {
+      title: 'Editing and Removing Listings',
+      content: [
+        'We decide which tools are listed. We may decline submissions, and we may edit, suspend or remove any listing at any time and at our own discretion, with or without notice. Reasons can include, for example:',
+        '— complaints or reports about a tool that we consider valid;',
+        '— a tool that is no longer available, has a broken link or has changed significantly;',
+        '— information that is misleading, incorrect or no longer accurate;',
+        '— a tool that does not meet our listing criteria, as described on our Submit a Tool page;',
+        '— legal reasons, or a request from the tool’s owner.',
+        'We are not obliged to list any tool or to keep a tool listed. Removing or changing a listing does not entitle the tool owner or submitter to any compensation.',
+      ],
+    },
+    {
+      title: 'Reporting Listings, Reviews and Illegal Content',
+      content: [
+        'If you think a listing or review is incorrect, misleading, harmful, infringes your copyright or trademark, or is otherwise illegal, please tell us through our contact form (choose "Report a Listing or Review") or by email at info@ai-centralhub.com. Every tool page also has a "Report this listing" link.',
+        'To help us assess your report, please include:',
+        '— the URL of the page and, for a review, the reviewer’s name as shown;',
+        '— a clear explanation of what is wrong and, if you believe the content is illegal, why;',
+        '— your name and email address, so we can follow up;',
+        '— a statement that the information in your report is accurate and complete to the best of your knowledge.',
+        'We confirm that we have received your report, review it carefully and objectively, and let you know what we decided. We may contact the tool owner or the person who posted the content. Submitting a report does not guarantee that content will be changed or removed.',
+      ],
+    },
+    {
+      title: 'How We Moderate Content',
+      content: [
+        'Moderation decisions, such as removing or hiding a listing or review, rejecting a submission or restricting an account, are made by our team. Some automated checks help us review submissions, for example checking that a submitted website is reachable, but we do not use automated systems to make final moderation decisions.',
+        'If we remove or restrict content you posted or submitted, or restrict your account, we will tell you the reason, unless the content is spam or the law does not allow us to. If you disagree with a decision, contact us and we will review it again.',
+      ],
+    },
+    {
+      title: 'Submitting a Tool',
+      content: [
+        'When you submit a tool, you confirm that you are allowed to submit it, that you have the rights needed for the materials you provide, and that the information is accurate and not misleading.',
+        'You keep ownership of the materials you submit, such as the tool name, logo, images, descriptions and links. You give us a worldwide, non-exclusive, royalty-free licence to use, reproduce, display, format, edit and adapt these materials to operate, display and promote AI CentralHub, including on our website, in search results, in our newsletter and on our social media channels.',
+        'This licence lasts as long as the materials are listed or used by us. We may keep limited copies afterwards where reasonably necessary for backups, legal obligations or record-keeping.',
+        'We may edit submitted details for clarity, length, accuracy or category fit. Submissions are reviewed before publication, and approval is at our discretion.',
+      ],
+    },
+    {
+      title: 'Accounts',
+      content: [
+        'You are responsible for keeping access to your account secure and for activity under your account. Please give accurate information when you sign up.',
+        'We may suspend, restrict or close an account if we reasonably believe it is used to break these terms, submit false information, manipulate reviews, send spam, abuse the website or act unlawfully.',
+        'You can stop using AI CentralHub at any time and ask us to delete your account through our contact form. Content you published, such as reviews, is removed with your account unless we need to keep it for legal reasons, as explained in our Privacy Policy.',
+      ],
+    },
+    {
+      title: 'Reviews and Other User Content',
+      content: [
+        'Reviews are written by registered users. We do not verify that a reviewer has actually used or paid for the tool they review.',
+        'Reviews should reflect your own honest experience with a tool. Do not post content that is false, misleading, defamatory, offensive, illegal, promotional spam or written on someone else’s behalf, and do not post fake reviews for your own tool or a competitor’s.',
+        'You are responsible for the content you post, and you allow us to display it on AI CentralHub. We may remove, hide or decline to publish content that we reasonably believe breaks these terms, and we may ask for more information to check a review. We do not check all content before it appears.',
+      ],
+    },
+    {
+      title: 'Featured and Sponsored Placements',
+      content: [
+        'We may offer paid featured or sponsored placements. Paid placements are clearly marked. Payment does not buy positive reviews or a recommendation, and we may decline any placement request.',
+        'We do not currently use affiliate links. If we start using them, we will say so clearly.',
+      ],
+    },
+    {
+      title: 'Acceptable Use',
+      content: [
+        'Do not misuse the website. This includes attempting to break into or disrupt it, sending automated traffic that affects its performance, or using it for anything illegal.',
+        'Do not use bots, scripts or other automated tools to systematically extract, copy or republish substantial parts of the directory without our prior written permission. Normal crawling and indexing by search engines is allowed.',
+      ],
+    },
+    {
+      title: 'Intellectual Property',
+      content: [
+        'The design, text and compilation of the AI CentralHub website belong to us. Tool names, logos and trademarks belong to their respective owners and are used only to identify the tools.',
+        'If you believe content on our website infringes your rights, report it as described in the section on reporting above.',
+      ],
+    },
+    {
+      title: 'Liability',
+      content: [
+        'The website is provided "as is" and "as available". We do not guarantee that it will be uninterrupted or that listings and reviews are accurate. To the extent permitted by law, we are not liable for indirect or consequential damages, or for any loss or damage caused by third-party tools, by your reliance on information in the directory, or by the website being unavailable.',
+        'Nothing in these terms limits liability that cannot be limited by law, such as liability for intent or gross negligence, and nothing affects your statutory rights as a consumer.',
+      ],
+    },
+    {
+      title: 'Changes to These Terms',
+      content: [
+        'We may update these terms to reflect changes to our service, our practices or the law. We will update the date at the top of this page whenever we do.',
+        'If a change significantly affects registered users, we will make reasonable efforts to let them know on the website or by email before it takes effect. Where the law requires your consent to a change, we will ask for it.',
+      ],
+    },
+    {
+      title: 'Governing Law',
+      content: [
+        'These terms are governed by Dutch law. Disputes will be handled by the competent court in the Netherlands, unless mandatory consumer law in your country of residence gives you the right to go to a court there.',
+      ],
+    },
+    {
+      title: 'Contact',
+      content: [
+        'Questions about these terms, reports and requests from users or authorities can be sent to info@ai-centralhub.com or through our [contact form](/contact). You can contact us in English or Dutch.',
+      ],
+    },
+  ],
+}

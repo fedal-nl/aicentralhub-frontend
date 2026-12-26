@@ -262,6 +262,30 @@ export default function ToolDetailClient({
                   }}>
                   Visit {tool.name}
                 </Button>
+
+                <Typography
+                  variant="caption"
+                  sx={{
+                    color: (theme) => theme.customColors.lightTextSecondary,
+                    lineHeight: 1.6,
+                    display: 'block',
+                  }}>
+                  Listed for information only. AI CentralHub isn&apos;t
+                  affiliated with {tool.name} and doesn&apos;t endorse it. See
+                  our{' '}
+                  <Link href="/terms" style={{ color: '#0E7490' }}>
+                    Terms of Use
+                  </Link>{' '}
+                  ·{' '}
+                  {/* nofollow: the query string makes a new URL per tool
+                      that crawlers don't need to fetch. */}
+                  <Link
+                    href={`/contact?reason=report-listing&tool=${encodeURIComponent(tool.slug)}`}
+                    rel="nofollow"
+                    style={{ color: '#0E7490' }}>
+                    Report this listing
+                  </Link>
+                </Typography>
               </Stack>
             </Box>
           </Grid>

@@ -63,6 +63,10 @@ const faqs = [
     a: 'You will see the reason in your dashboard, so you know what to fix.',
   },
   {
+    q: 'Can a listed tool be removed later?',
+    a: 'Yes. We may edit or remove a listing if the tool no longer meets our listing criteria, stops working or receives complaints we consider valid. See our Terms of Use for details.',
+  },
+  {
     q: 'My tool is already listed. How do I update it?',
     a: "Use the contact form and choose 'Existing Tool Update Request'. Tell us the tool name and what needs to change.",
   },
