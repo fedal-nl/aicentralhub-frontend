@@ -276,6 +276,7 @@ export const termsOfUseContent = {
         '— a clear explanation of what is wrong and, if you believe the content is illegal, why;',
         '— your name and email address, so we can follow up;',
         '— a statement that the information in your report is accurate and complete to the best of your knowledge.',
+        'By submitting a report, you confirm that you believe in good faith that the information you provide is accurate and complete.',
         'We confirm that we have received your report, review it carefully and objectively, and let you know what we decided. We may contact the tool owner or the person who posted the content. Submitting a report does not guarantee that content will be changed or removed.',
       ],
     },
@@ -283,7 +284,8 @@ export const termsOfUseContent = {
       title: 'How We Moderate Content',
       content: [
         'Moderation decisions, such as removing or hiding a listing or review, rejecting a submission or restricting an account, are made by our team. Some automated checks help us review submissions, for example checking that a submitted website is reachable, but we do not use automated systems to make final moderation decisions.',
-        'If we remove or restrict content you posted or submitted, or restrict your account, we will tell you the reason, unless the content is spam or the law does not allow us to. If you disagree with a decision, contact us and we will review it again.',
+        'If we remove or restrict content you posted or submitted, or restrict your account, we will tell you the reason, unless the content is spam or the law does not allow us to.',
+        'If you disagree with a moderation decision, you can contact us and ask us to review it. We will consider your request and let you know our decision.',
       ],
     },
     {
@@ -300,7 +302,11 @@ export const termsOfUseContent = {
       content: [
         'You are responsible for keeping access to your account secure and for activity under your account. Please give accurate information when you sign up.',
         'We may suspend, restrict or close an account if we reasonably believe it is used to break these terms, submit false information, manipulate reviews, send spam, abuse the website or act unlawfully.',
-        'You can stop using AI CentralHub at any time and ask us to delete your account through our contact form. Content you published, such as reviews, is removed with your account unless we need to keep it for legal reasons, as explained in our Privacy Policy.',
+        'You can stop using AI CentralHub at any time and ask us to delete your account through our contact form. When we delete your account:',
+        '— your reviews are removed, unless we need to keep them for legal reasons;',
+        '— submissions that are still under review are deleted;',
+        '— approved tool listings stay in the directory, because they describe a third-party tool rather than you, but they are no longer linked to your account. If you own the tool and want the listing removed, tell us.',
+        'Personal data connected to your account is kept and deleted as described in our Privacy Policy.',
       ],
     },
     {
@@ -308,7 +314,8 @@ export const termsOfUseContent = {
       content: [
         'Reviews are written by registered users. We do not verify that a reviewer has actually used or paid for the tool they review.',
         'Reviews should reflect your own honest experience with a tool. Do not post content that is false, misleading, defamatory, offensive, illegal, promotional spam or written on someone else’s behalf, and do not post fake reviews for your own tool or a competitor’s.',
-        'You are responsible for the content you post, and you allow us to display it on AI CentralHub. We may remove, hide or decline to publish content that we reasonably believe breaks these terms, and we may ask for more information to check a review. We do not check all content before it appears.',
+        'You are responsible for the content you post. You keep ownership of it, and you give us a non-exclusive, royalty-free licence to host, reproduce, display, format and distribute it as reasonably necessary to operate, maintain and promote AI CentralHub. This licence lasts as long as the content is published or used by us.',
+        'We may remove, hide or decline to publish content that we reasonably believe breaks these terms, and we may ask for more information to check a review. We do not check all content before it appears.',
       ],
     },
     {
