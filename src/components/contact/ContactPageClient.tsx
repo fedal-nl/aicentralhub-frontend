@@ -1,6 +1,7 @@
 'use client'
 
-import { useState } from 'react'
+import { Suspense, useCallback, useEffect, useState } from 'react'
+import { useSearchParams } from 'next/navigation'
 import {
   Box,
   Container,
@@ -37,11 +38,19 @@ interface ContactPageClientProps {
 // sent with it.
 const NEW_TOOL_REASON = 'Submit a new tool'
 
+// Tool pages link here with ?reason=report-listing&tool=<slug> so the
+// report arrives with the reason and the listing already filled in.
+const REPORT_LISTING_REASON = 'Report a Listing or Review'
+const REPORT_LISTING_PARAM = 'report-listing'
+const SLUG_PATTERN = /^[a-z0-9-]+$/
+const SITE_URL = 'https://ai-centralhub.com'
+
 const contactReasons = [
   NEW_TOOL_REASON,
   'General Inquiry',
   'Feedback',
   'Existing Tool Update Request',
+  REPORT_LISTING_REASON,
   'Report an Issue',
   'Partnership / Collaboration',
   'Press & Media',
@@ -52,6 +61,25 @@ const isValidEmail = (email: string) =>
   /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*\.[a-zA-Z]{2,}$/.test(
     email.trim(),
   )
+
+// Reads the query string in its own Suspense boundary, so the rest of the
+// contact page (form and FAQ) stays statically rendered.
+function ReportListingPrefill({
+  onPrefill,
+}: {
+  onPrefill: (toolSlug: string | null) => void
+}) {
+  const searchParams = useSearchParams()
+  const reason = searchParams.get('reason')
+  const tool = searchParams.get('tool')
+
+  useEffect(() => {
+    if (reason !== REPORT_LISTING_PARAM) return
+    onPrefill(tool && SLUG_PATTERN.test(tool) ? tool : null)
+  }, [reason, tool, onPrefill])
+
+  return null
+}
 
 const RequiredMark = () => (
   <Box
@@ -76,6 +104,17 @@ export default function ContactPageClient({
   const [submitted, setSubmitted] = useState(false)
   const [sending, setSending] = useState(false)
   const [error, setError] = useState('')
+
+  const handleReportPrefill = useCallback((toolSlug: string | null) => {
+    setReason(REPORT_LISTING_REASON)
+    if (toolSlug) {
+      setMessage(
+        (current) =>
+          current ||
+          `Listing: ${SITE_URL}/tool/${toolSlug}\n\nWhat is wrong with this listing:\n`,
+      )
+    }
+  }, [])
 
   const isNewToolReason = reason === NEW_TOOL_REASON
   const isFormValid =
@@ -170,6 +209,9 @@ export default function ContactPageClient({
         background: (theme) => theme.customColors.lightBgAlt,
         minHeight: '100vh',
       }}>
+      <Suspense fallback={null}>
+        <ReportListingPrefill onPrefill={handleReportPrefill} />
+      </Suspense>
       {/* Header */}
       <Box
         sx={{

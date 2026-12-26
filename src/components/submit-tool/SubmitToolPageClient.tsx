@@ -271,7 +271,7 @@ export default function SubmitToolPageClient() {
           <Typography
             variant="overline"
             sx={{
-              color: 'primary.main',
+              color: (theme) => theme.customColors.lightAccent,
               fontWeight: 700,
               letterSpacing: '0.15em',
             }}>
@@ -626,6 +626,20 @@ export default function SubmitToolPageClient() {
                   ))}
                 </Stack>
               </Box>
+
+              <Typography
+                variant="caption"
+                sx={{
+                  color: (theme) => theme.customColors.lightTextSecondary,
+                  lineHeight: 1.6,
+                }}>
+                By submitting, you confirm the details are accurate and agree
+                to our{' '}
+                <Link href="/terms" style={{ color: '#0E7490' }}>
+                  Terms of Use
+                </Link>
+                , including our right to edit or remove listings.
+              </Typography>
 
               {error && (
                 <Typography variant="body2" sx={{ color: '#FF6B6B' }}>
