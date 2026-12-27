@@ -38,7 +38,6 @@ export async function POST(request: NextRequest) {
       pricing,
       appType,
       logoUrl,
-      metaDescription,
     } = body
 
     // Submitter identity comes from the session, never from the request
@@ -62,8 +61,7 @@ export async function POST(request: NextRequest) {
       !shortDescription ||
       !longDescription ||
       !pricing ||
-      !appType ||
-      !metaDescription
+      !appType
     ) {
       return NextResponse.json(
         { error: 'Missing required fields' },
@@ -122,7 +120,10 @@ export async function POST(request: NextRequest) {
         pricing_model: pricing,
         app_type: appType,
         logo_url: logoUrl ?? '',
-        meta_description: metaDescription,
+        // Tool pages use the short description as their meta description,
+        // so submitters no longer write a separate one. The same text is
+        // stored in meta_description to keep the backend field filled.
+        meta_description: cleanShortDescription,
       }),
     })
 
@@ -176,7 +177,6 @@ export async function POST(request: NextRequest) {
         <hr/>
         <p><strong>Short Description:</strong><br/>${escapeHtml(cleanShortDescription)}</p>
         <p><strong>Full Description:</strong><br/>${escapeMultiline(cleanLongDescription)}</p>
-        <p><strong>Meta Description:</strong><br/>${escapeHtml(metaDescription)}</p>
         <hr/>
         <p><em>Review in Django admin: open the tool submission, set the status (approved, on hold or rejected) and add a comment for the submitter. Approving publishes the tool automatically.</em></p>
         ${
