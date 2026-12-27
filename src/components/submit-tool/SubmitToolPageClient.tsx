@@ -15,7 +15,6 @@ import {
   Stepper,
   Step,
   StepLabel,
-  Divider,
   Alert,
 } from '@mui/material'
 import { Theme } from '@mui/material/styles'
@@ -37,7 +36,7 @@ import { PRICING_VALUES, pricingLabel } from '@/lib/pricingColors'
 
 const pricingOptions = PRICING_VALUES
 const appTypeOptions = ['website', 'app', 'chrome-extension', 'api']
-const steps = ['Tool Information', 'Details & Pricing', 'SEO & Submit']
+const steps = ['Tool Information', 'Details & Pricing', 'Review & Submit']
 
 const isValidUrl = (url: string) => {
   try {
@@ -85,9 +84,6 @@ export default function SubmitToolPageClient() {
   const [appType, setAppType] = useState('')
   const [logoUrl, setLogoUrl] = useState('')
 
-  // Step 3
-  const [metaDescription, setMetaDescription] = useState('')
-
   const selectedCat = categories.find((c) => c.name === category)
   const subcategories = selectedCat?.subcategories ?? []
 
@@ -104,7 +100,9 @@ export default function SubmitToolPageClient() {
     subcategory &&
     validateDescriptions(shortDescription, longDescription) === null
   const step2Valid = pricing && appType
-  const step3Valid = metaDescription
+  // Step 3 has no fields of its own any more (the meta description field was
+  // removed); it only needs the earlier steps to be valid.
+  const step3Valid = Boolean(step1Valid && step2Valid)
 
   const handleNext = () => setActiveStep((prev) => prev + 1)
   const handleBack = () => setActiveStep((prev) => prev - 1)
@@ -129,7 +127,6 @@ export default function SubmitToolPageClient() {
           pricing,
           appType,
           logoUrl,
-          metaDescription,
           // Submitter name and email are taken from the session on the
           // server, not sent from here.
         }),
@@ -542,25 +539,8 @@ export default function SubmitToolPageClient() {
                   fontWeight: 700,
                   color: (theme) => theme.customColors.lightText,
                 }}>
-                SEO & Submit
+                Review & Submit
               </Typography>
-
-              <TextField
-                label="Meta Description *"
-                value={metaDescription}
-                onChange={(e) => setMetaDescription(e.target.value)}
-                fullWidth
-                size="small"
-                helperText={`${metaDescription.length}/160 characters — shown in Google search results`}
-                slotProps={{ htmlInput: { maxLength: 160 } }}
-                sx={textFieldSx}
-              />
-
-              <Divider
-                sx={{
-                  borderColor: (theme) => theme.customColors.lightBorderSubtle,
-                }}
-              />
 
               {/* Submission summary */}
               <Box
