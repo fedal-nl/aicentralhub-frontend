@@ -3,6 +3,11 @@ import type { NextConfig } from 'next'
 const nextConfig: NextConfig = {
   reactStrictMode: false,
   output: 'standalone',
+  // Load resend from node_modules at runtime instead of bundling it. It has
+  // an optional import of @react-email/render (only used for React-based
+  // emails, which we don't send), and bundling it fails the build when that
+  // package isn't installed.
+  serverExternalPackages: ['resend'],
   // Force blocking (non-streamed) metadata for every request, not just
   // Next's default JS-limited bot list (Googlebot, Bingbot, Twitterbot,
   // Slackbot, etc. already got this). Without it, generateMetadata's
