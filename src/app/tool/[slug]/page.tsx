@@ -37,16 +37,9 @@ export async function generateStaticParams() {
   return []
 }
 
-// Templated description used only when the backend has neither a
-// description nor a meta_description for this tool (or they're empty
-// strings), so a tool page can never ship with a blank meta description.
-//
-// description is preferred over metaDescription: as of writing, every
-// tool's meta_description in the backend is the same generic placeholder
-// ("Discover AI Centralhub, your ultimate AI tools directory...") rather
-// than being empty, so trusting it first means every tool page ships an
-// identical, wrong description. description is the field that's actually
-// populated per-tool. Revisit this ordering once the backend data is fixed.
+// The meta description is the tool's short description. This templated
+// text is used only when that is empty, so a tool page can never ship with
+// a blank meta description.
 function buildFallbackDescription(tool: Tool): string {
   return `${tool.name} is a ${pricingLabel(tool.pricing)} AI tool in the ${tool.category} category. Explore ${tool.name} and thousands of other AI tools on AI CentralHub.`
 }
@@ -54,7 +47,6 @@ function buildFallbackDescription(tool: Tool): string {
 function resolveDescription(tool: Tool): string {
   return (
     tool.description?.trim() ||
-    tool.metaDescription?.trim() ||
     buildFallbackDescription(tool)
   )
 }
