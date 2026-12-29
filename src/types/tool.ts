@@ -9,10 +9,8 @@ export interface Tool {
   subcategory: string
   pricing: 'free' | 'freemium' | 'paid' | 'trial' | 'contact-for-pricing'
   appType: string
-  tags?: string
   logo?: string
   isFeatured?: boolean
-  metaDescription?: string
   rating?: number
   reviewCount?: number
   isActive?: boolean
@@ -32,11 +30,8 @@ export interface BackendTool {
   subcategory: string
   pricing_model: string
   app_type: string
-  tags?: string
   logo_url?: string
   is_featured: boolean
-  meta_description?: string
-  meta_keywords?: string
   approval_date?: string
   rating?: string
   review_count?: number
