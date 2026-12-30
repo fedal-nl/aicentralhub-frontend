@@ -5,14 +5,20 @@ import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import AuthPageLayout from './AuthPageLayout'
 import AuthButtons from './AuthButtons'
+import { safeCallbackUrl } from '@/lib/loginRedirect'
 
 export default function SignupPageClient() {
   const { status } = useSession()
   const router = useRouter()
 
   useEffect(() => {
+    // Already logged in: go where the visitor was headed (?callbackUrl=),
+    // or to the dashboard when they opened this page directly.
     if (status === 'authenticated') {
-      router.replace('/dashboard')
+      const callbackUrl = new URLSearchParams(window.location.search).get(
+        'callbackUrl',
+      )
+      router.replace(safeCallbackUrl(callbackUrl, '/dashboard'))
     }
   }, [status, router])
 
@@ -31,7 +37,7 @@ export default function SignupPageClient() {
       footerText="Already have an account?"
       footerLinkText="Log in"
       footerLinkHref="/login">
-      <AuthButtons callbackUrl="/" />
+      <AuthButtons />
     </AuthPageLayout>
   )
 }

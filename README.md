@@ -12,7 +12,8 @@ The official frontend for [ai-centralhub.com](https://ai-centralhub.com), a free
 | **Font** | Space Grotesk (next/font/google) |
 | **Auth** | NextAuth.js v5 (Google + GitHub OAuth) |
 | **Email** | Resend |
-| **Analytics** | Google Analytics GA4 (loaded in consent-denied mode until the visitor accepts the cookie banner) |
+| **Analytics** | Google Analytics GA4 (loaded in consent-denied mode until the visitor accepts the cookie banner) and Cloudflare Web Analytics (cookieless) |
+| **Bot protection** | Cloudflare Turnstile + honeypot on the contact form |
 | **Hosting** | Hostinger (Node.js hosting) |
 | **DNS / CDN / Security** | Cloudflare |
 | **Backend** | Django REST API (separate repo) |
@@ -54,6 +55,12 @@ CONTACT_EMAIL=your_inbox@example.com
 
 # Analytics
 NEXT_PUBLIC_GA_MEASUREMENT_ID=G-XXXXXXXXXX
+NEXT_PUBLIC_CF_BEACON_TOKEN=
+
+# Cloudflare Turnstile (contact form). Locally, use Cloudflare's test keys,
+# which always pass:
+NEXT_PUBLIC_TURNSTILE_SITE_KEY=1x00000000000000000000AA
+TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA
 
 # App
 NEXT_PUBLIC_BASE_URL=http://localhost:3000
@@ -101,7 +108,14 @@ docker run -p 3000:3000 --env-file .env.local aicentralhub-frontend
 
 ## Deployment
 
-Production runs on Hostinger Node.js hosting, with DNS and the security/CDN layer provided by Cloudflare. Production environment variables (see below) are set in the Hostinger panel.
+Production runs on Hostinger Node.js hosting, with DNS and the security/CDN layer provided by Cloudflare. Production environment variables (see below) are set in the Hostinger panel. `NEXT_PUBLIC_*` values are baked in at build time, so set or change them in Hostinger before the deployment that needs them.
+
+Cloudflare (free plan) sits in front of the site:
+
+- **Cache rule** makes `/`, `/tool/*`, `/ai-tools*` and the static pages edge-cacheable, respecting the origin's `Cache-Control`.
+- **Bot Fight Mode** is on, and a **WAF rule** blocks WordPress probe paths (`/wp-admin`, `/wp-login.php`, `xmlrpc.php`, …).
+- **Rate limiting:** one per-IP rule, "Crawler rate limit" (100 requests / 10 s, 10 s block), on everything except `/_next/`, `/cdn-cgi/`, `/api/auth/` and `/assets/`. The free plan can't match query strings, so `_rsc` prefetches count towards the limit; don't lower it much further or normal browsing gets blocked.
+- **Turnstile** widget "AI CentralHub - Contact Page" (Managed mode, hostname `ai-centralhub.com`) supplies the contact form keys.
 
 Merging a pull request into `main` triggers a Hostinger deployment automatically. Anything merged goes live, so make sure lint and build pass before merging.
 
@@ -113,12 +127,12 @@ src/
 │   ├── api/                    # Next.js API route handlers (proxies to backend)
 │   │   ├── auth/               # NextAuth.js handler
 │   │   ├── categories/         # Categories proxy (CDN-cacheable)
-│   │   ├── contact/            # Contact form (Resend)
+│   │   ├── contact/            # Contact form (Turnstile + honeypot, Resend)
 │   │   ├── favorites/          # Favorites proxy + [id] (authenticated)
 │   │   ├── newsletter/         # Newsletter subscription
 │   │   ├── reviews/            # Reviews proxy + [id] (authenticated, revalidates tool page)
 │   │   ├── submissions/        # Signed-in user's own tool submissions (dashboard)
-│   │   ├── submit-tool/        # Tool submission (backend + Resend)
+│   │   ├── submit-tool/        # Tool submission (URL check + backend + Resend)
 │   │   └── tools-proxy/        # Tools proxy (CDN-cacheable)
 │   ├── about/                  # About us page
 │   ├── ai-tools/               # AI tools listing + category + subcategory pages
@@ -130,9 +144,11 @@ src/
 │   ├── news/                   # News page (scraped RSS feeds)
 │   ├── submit-tool/            # Submit a tool page
 │   ├── tool/[slug]/            # Tool detail pages
+│   ├── terms/                  # Terms of use
 │   ├── privacy-policy/         # Privacy policy
 │   ├── cookies-policy/         # Cookies policy
 │   ├── opengraph-image.tsx     # Site-wide OG image (+ per-category and per-tool OG routes)
+│   ├── robots.ts               # robots.txt
 │   └── sitemap.ts              # Sitemap built from backend data
 ├── auth.ts                     # NextAuth.js configuration
 ├── middleware.ts               # Route protection (dashboard, submit-tool)
@@ -140,10 +156,11 @@ src/
 │   ├── Navbar.tsx / Footer.tsx # Site chrome
 │   ├── NotFoundClient.tsx      # 404 page
 │   ├── about/                  # About page components
-│   ├── ai-tools/               # AI tools page components + filters
-│   ├── analytics/              # Google Analytics
-│   ├── auth/                   # Login, signup, auth page layout, session handler
+│   ├── ai-tools/               # AI tools page components, filters, listing intros + A–Z tool index
+│   ├── analytics/              # Google Analytics + Cloudflare Web Analytics
+│   ├── auth/                   # Login, signup, auth page layout, session handler, welcome dialog
 │   ├── categories/             # Categories page components
+│   ├── common/                 # Shared components (Markdown renderer)
 │   ├── contact/                # Contact page components
 │   ├── dashboard/              # Dashboard, profile card, favorites list
 │   ├── featured-tools/         # Featured tools page
@@ -152,20 +169,28 @@ src/
 │   ├── news/                   # News page components
 │   ├── skeletons/              # Loading skeleton components
 │   ├── structured-data/        # JSON-LD structured data components
-│   ├── submit-tool/            # Submit tool form
-│   └── tool/                   # Tool card, list row, logo, detail, reviews, favorites button
+│   ├── submit-tool/            # Submit tool landing page (listing rules) + form
+│   └── tool/                   # Tool card, list row, logo, hero, detail, reviews, related tools, favorites button
+├── content/
+│   └── listingContent.ts       # Editorial intros + FAQs for category/subcategory pages (Markdown)
+├── context/
+│   └── FavoritesContext.tsx    # Favorites fetched once per session, shared by every FavoriteButton
 ├── data/
-│   ├── legalContent.ts         # Privacy + cookies policy text
+│   ├── legalContent.ts         # Terms, privacy + cookies policy text
 │   └── mockData.ts             # Empty shell (all data served from backend)
 ├── lib/
 │   ├── api.ts                  # Backend API client (getTools, getCategories, getToolBySlug etc.)
 │   ├── authEmails.ts           # Signup emails (Resend)
 │   ├── backendAuth.ts          # Authenticated fetch helper
 │   ├── categoryIcons.ts        # Category emoji icon mapping
+│   ├── descriptionRules.ts     # Description length rules shared by the submit form and API route
 │   ├── formatDate.ts           # Relative dates ("Added 3 days ago")
+│   ├── loginRedirect.ts        # Safe ?callbackUrl= handling, "back to this page" login links
 │   ├── parseRss.ts             # RSS parsing for the news feed
 │   ├── pricingColors.ts        # Pricing color + label helpers
 │   ├── toolCount.ts            # Dynamic tool count helper
+│   ├── toolTaxonomy.ts         # Category/subcategory names → listing page links
+│   ├── urlCheck.ts             # Submitted tool URL check (blocks dead/invalid URLs, flags the rest)
 │   └── utm.ts                  # UTM parameters on outbound tool/news links
 ├── theme/
 │   ├── theme.ts                # MUI theme + customColors tokens
@@ -183,11 +208,13 @@ src/
 
 - **Server vs Client Components** — Pages are Server Components that fetch their data and pass it as props to `*Client.tsx` Client Components for the interactive UI. Content that should be indexed (tool lists, categories, articles) is fetched on the server, not in `useEffect`, so it is in the initial HTML.
 - **API proxying** — All backend calls go through Next.js API routes (`/api/*`) or server-side `lib/api.ts`, keeping the `API_KEY` server-side only, never exposed to the browser.
-- **Auth flow** — NextAuth.js handles Google/GitHub OAuth. On first sign-in, the `jwt` callback POSTs to Django's `/api/auth/social/` to create a `UserProfile` and receive a backend JWT. That token is stored in the NextAuth session for authenticated API calls. Automatic token refresh is handled in the `jwt` callback using `/api/auth/token/refresh/`.
+- **Auth flow** — NextAuth.js handles Google/GitHub OAuth. Login links carry `?callbackUrl=<current page>` (see `lib/loginRedirect.ts`), so visitors return to the tool they wanted to review or favorite; only same-site paths are accepted. On first sign-in, the `jwt` callback POSTs to Django's `/api/auth/social/` to create a `UserProfile` and receive a backend JWT. That token is stored in the NextAuth session for authenticated API calls. Automatic token refresh is handled in the `jwt` callback using `/api/auth/token/refresh/`.
 - **Theme tokens** — Custom colors defined in `theme.ts` via `customColors` for single-source-of-truth light-mode styling.
 - **Dynamic tool count** — `src/lib/toolCount.ts` fetches the real count from the backend, rounds down to the nearest 100, and appends `+`. Revalidates hourly. `FALLBACK_TOOL_COUNT` is used only if the fetch fails.
 - **Cookie consent** — The banner (`components/legal/CookieConsent.tsx`) stores the visitor's choice in `localStorage` under `cookie_consent`. Google Analytics starts with analytics storage denied and is only granted when the choice is `accepted`.
-- **Legal content** — Privacy and cookies policy text lives in `src/data/legalContent.ts`. Update it, including the last-updated date, whenever hosting, analytics, email or any other data processor changes.
+- **Legal content** — Terms of use, privacy and cookies policy text lives in `src/data/legalContent.ts`. Update it, including the last-updated date, whenever hosting, analytics, email or any other data processor changes.
+- **Tool submissions** — `/submit-tool` shows the listing rules to everyone; the form needs a login. Description lengths are checked by the same rules on client and server (`lib/descriptionRules.ts`), and the URL is checked before the submission reaches the backend (`lib/urlCheck.ts`). Every submission is reviewed by hand in Django admin.
+- **Outbound links** — UTM parameters are added when a visitor clicks through (`lib/utm.ts`). Stored tool URLs stay clean.
 - **Path alias** — `@/*` maps to `src/*`.
 
 ## Rendering and Caching
@@ -204,6 +231,8 @@ Most traffic is crawlers, so pages are cached (ISR) wherever possible rather tha
 | `/ai-tools` | Dynamic (filters/search params) | — |
 | `/login` | Dynamic (`force-dynamic`, avoids Hostinger page-cache issues) | — |
 | `sitemap.xml`, OG images | ISR | 24 h (site OG image 1 h) |
+
+In the sitemap, `lastModified` is a real date: tool pages use their `approvalDate`, and listing pages (home, `/ai-tools`, categories, subcategories) use the newest `approvalDate` among their tools. Fixed pages use a hard-coded date; update it when the page's content changes. Only `/news` uses the build time.
 
 Rules worth knowing before changing a page:
 
@@ -260,6 +289,9 @@ Pages are kept at Lighthouse Accessibility 100. When adding UI:
 | `RESEND_API_KEY` | Resend API key for transactional email |
 | `CONTACT_EMAIL` | Inbox that receives contact form submissions |
 | `NEXT_PUBLIC_GA_MEASUREMENT_ID` | Google Analytics GA4 measurement ID |
+| `NEXT_PUBLIC_CF_BEACON_TOKEN` | Cloudflare Web Analytics site token (not a secret). Automatic injection must be off in Cloudflare, or page views are counted twice |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Cloudflare Turnstile site key for the contact form. Without it the form shows "temporarily unavailable" |
+| `TURNSTILE_SECRET_KEY` | Cloudflare Turnstile secret key, server-side only. Without it the contact API returns 503 |
 | `NEXT_PUBLIC_BASE_URL` | Production URL (e.g. https://ai-centralhub.com) |
 | `FALLBACK_TOOL_COUNT` | Tool count shown if the live count fetch fails |
 
