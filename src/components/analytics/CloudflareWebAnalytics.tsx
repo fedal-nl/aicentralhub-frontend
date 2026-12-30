@@ -14,6 +14,7 @@ export default function CloudflareWebAnalytics() {
 
   return (
     <Script
+      type="module"
       src="https://static.cloudflareinsights.com/beacon.min.js"
       data-cf-beacon={JSON.stringify({ token: CF_BEACON_TOKEN })}
       strategy="afterInteractive"
