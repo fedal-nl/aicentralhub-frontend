@@ -33,6 +33,18 @@ function firstMessage(value: unknown): string | undefined {
   return undefined
 }
 
+// Same rules as Django's slugify(), which the backend uses to build a tool's
+// slug from its name. Used to check whether a name is already taken.
+function djangoSlugify(value: string): string {
+  return value
+    .normalize('NFKD')
+    .replace(/[^\p{ASCII}]/gu, '')
+    .toLowerCase()
+    .replace(/[^\w\s-]/g, '')
+    .replace(/[-\s]+/g, '-')
+    .replace(/^[-_]+|[-_]+$/g, '')
+}
+
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json()
@@ -145,10 +157,40 @@ export async function POST(request: NextRequest) {
           `Backend tool submission error: status ${res.status}, non-JSON response:`,
           body.slice(0, 300),
         )
+
+        // The backend currently answers a duplicate name with a database
+        // error page instead of a validation error (the slug, made from the
+        // name, must be unique). Check whether a listed tool already uses
+        // this slug, so the submitter knows what to change.
+        const slug = djangoSlugify(String(name)).slice(0, 280)
+        let nameTaken = false
+        if (slug) {
+          try {
+            const check = await authenticatedFetch(
+              `/api/tools/${encodeURIComponent(slug)}/`,
+            )
+            nameTaken = check.ok
+          } catch {
+            // ignore: fall through to the general message
+          }
+        }
+
+        if (nameTaken) {
+          return NextResponse.json(
+            {
+              error:
+                'A tool with this name already exists in our directory. Check whether your tool is already listed, or use a more specific name.',
+            },
+            { status: 409 },
+          )
+        }
+
+        // Tools awaiting review aren't visible through the API, so a name
+        // used by a pending submission can't be checked here.
         return NextResponse.json(
           {
             error:
-              'Something went wrong on our side while saving your tool. Please try again later or contact us.',
+              "We couldn't save your tool. This usually means a tool with the same name has already been submitted and is awaiting review. Try a more specific name, or contact us if the problem continues.",
           },
           { status: 502 },
         )
