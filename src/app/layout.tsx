@@ -7,6 +7,7 @@ import Footer from '@/components/Footer'
 import CookieConsent from '@/components/legal/CookieConsent'
 import WelcomeNewUserDialog from '@/components/auth/WelcomeNewUserDialog'
 import GoogleAnalytics from '@/components/analytics/GoogleAnalytics'
+import CloudflareWebAnalytics from '@/components/analytics/CloudflareWebAnalytics'
 import { getTotalToolCount, formatToolCount } from '@/lib/toolCount'
 import './globals.scss'
 
@@ -68,6 +69,7 @@ export default async function RootLayout({
         }}>
         <ThemeRegistry>
           <GoogleAnalytics />
+          <CloudflareWebAnalytics />
           <Navbar />
           {/* minHeight keeps the footer below the fold on first paint, so
               client-rendered content mounting above it can't shift it

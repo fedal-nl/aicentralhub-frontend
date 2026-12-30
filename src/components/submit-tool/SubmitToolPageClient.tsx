@@ -143,6 +143,12 @@ export default function SubmitToolPageClient() {
       }
 
       setSubmitted(true)
+
+      // GA4 key event for successful submissions. Only reported for visitors
+      // who accepted analytics cookies (Consent Mode).
+      if (typeof window.gtag === 'function') {
+        window.gtag('event', 'submit_tool', { tool_category: category })
+      }
     } catch {
       setError('Something went wrong. Please try again or contact us directly.')
     } finally {
