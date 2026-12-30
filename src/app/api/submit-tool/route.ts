@@ -120,10 +120,6 @@ export async function POST(request: NextRequest) {
         pricing_model: pricing,
         app_type: appType,
         logo_url: logoUrl ?? '',
-        // Tool pages use the short description as their meta description,
-        // so submitters no longer write a separate one. The same text is
-        // stored in meta_description to keep the backend field filled.
-        meta_description: cleanShortDescription,
       }),
     })
 
