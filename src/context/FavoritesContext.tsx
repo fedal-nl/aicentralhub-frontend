@@ -27,10 +27,16 @@ const FavoritesContext = createContext<FavoritesContextValue>({
   removeFavorite: () => {},
 })
 
+// Throws on a failed request, so callers keep their current list. An error
+// body (e.g. a 401 when the backend token has expired) must never end up in
+// state: favorites is used with .map() in the provider that wraps every page,
+// so a non-array crashes the whole app.
 async function loadFavorites(): Promise<Favorite[]> {
   const res = await fetch('/api/favorites')
+  if (!res.ok) throw new Error(`Failed to load favorites: ${res.status}`)
   const data = await res.json()
-  return data.results ?? data
+  const list = Array.isArray(data) ? data : data?.results
+  return Array.isArray(list) ? list : []
 }
 
 export function FavoritesProvider({ children }: { children: React.ReactNode }) {
