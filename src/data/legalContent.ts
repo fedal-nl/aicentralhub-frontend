@@ -1,6 +1,6 @@
 export const privacyPolicyContent = {
   title: 'Privacy Policy',
-  lastUpdated: 'September 2026',
+  lastUpdated: 'December 2026',
   introduction:
     'AI CentralHub ("we", "us", or "our") is operated by The Webdux, based in the Netherlands. This Privacy Policy explains how we collect, use, store and protect your personal data when you use our website at ai-centralhub.com. We are committed to protecting your privacy and complying with the General Data Protection Regulation (GDPR) and applicable Dutch data protection laws.',
 
@@ -21,7 +21,7 @@ export const privacyPolicyContent = {
         '— Account data: when you create an account using Google or GitHub OAuth, we receive your name, email address and profile picture from those providers, along with a unique identifier linked to your social provider account.',
         '— User-generated content: reviews and ratings you submit for AI tools, tools you save to your favourites, and tool submissions you make through the Submit a Tool form.',
         '— Newsletter subscriptions: your email address if you subscribe to our newsletter.',
-        '— Technical and usage data: your IP address, browser type and device type, which are processed automatically in server logs and by our security and hosting providers whenever you visit the site; and pages visited and time spent, collected through Google Analytics (analytics cookies are only set if you accept them).',
+        '— Technical and usage data: your IP address, browser type and device type, which are processed automatically in server logs and by our security and hosting providers whenever you visit the site; and pages visited and time spent, collected through Google Analytics (analytics cookies are only set if you accept them) and through Cloudflare Web Analytics, which uses no cookies.',
         'We do not collect any special categories of personal data (such as health, financial or political data).',
       ],
     },
@@ -47,7 +47,7 @@ export const privacyPolicyContent = {
         '— To protect the website against malicious traffic, automated abuse and attacks.',
         '— To improve and maintain our website and directory.',
         '— To send transactional emails such as submission confirmations, account notifications and newsletter issues via Resend.',
-        '— To analyse website usage and improve user experience using Google Analytics, with analytics cookies only set if you consent.',
+        '— To analyse website usage and improve user experience using Google Analytics, with analytics cookies only set if you consent, and Cloudflare Web Analytics, which counts visits without cookies or identifying individual visitors.',
         'We do not sell, rent or share your personal data with third parties for marketing purposes.',
       ],
     },
@@ -78,7 +78,7 @@ export const privacyPolicyContent = {
       content: [
         'We use the following third-party services that may process your personal data:',
         '— Hostinger (Hostinger International Ltd., Cyprus): hosts our website and our info@ai-centralhub.com mailbox. Hostinger processes technical data such as IP addresses and server logs when you visit the site. Privacy policy: hostinger.com/legal/privacy-policy.',
-        '— Cloudflare, Inc. (United States): DNS, content delivery and security filtering in front of our website. Cloudflare processes visitor IP addresses and request metadata to route traffic and block malicious requests. Privacy policy: cloudflare.com/privacypolicy.',
+        '— Cloudflare, Inc. (United States): DNS, content delivery and security filtering in front of our website. Cloudflare processes visitor IP addresses and request metadata to route traffic and block malicious requests. We also use Cloudflare Web Analytics to count page views and visits; it sets no cookies, stores nothing on your device and does not track individual visitors across sites. Privacy policy: cloudflare.com/privacypolicy.',
         '— Backend infrastructure partner: our API and database, which store account data, reviews, favourites and tool submissions, run on servers operated by a technical partner acting on our behalf and under our instructions.',
         '— Google OAuth: authentication provider. Privacy policy: policies.google.com/privacy.',
         '— GitHub OAuth: authentication provider. Privacy policy: docs.github.com/en/site-policy/privacy-policies/github-privacy-statement.',
