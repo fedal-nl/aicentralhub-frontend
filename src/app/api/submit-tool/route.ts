@@ -25,6 +25,14 @@ function escapeHtml(value: unknown): string {
 const escapeMultiline = (value: unknown) =>
   escapeHtml(value).replace(/\r?\n/g, '<br/>')
 
+// DRF returns field errors as a list of strings ("name": ["…"]) and some
+// errors as a plain string ("detail": "…"). Return the first message either way.
+function firstMessage(value: unknown): string | undefined {
+  if (typeof value === 'string' && value.trim()) return value
+  if (Array.isArray(value) && typeof value[0] === 'string') return value[0]
+  return undefined
+}
+
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json()
@@ -124,7 +132,27 @@ export async function POST(request: NextRequest) {
     })
 
     if (!res.ok) {
-      const error = await res.json()
+      // The backend doesn't always answer with JSON: an unhandled error
+      // (for example a database error) or a blocked request returns an HTML
+      // page. Read the body as text first so that never turns into a generic
+      // "Failed to submit".
+      const body = await res.text()
+      let error: Record<string, unknown> = {}
+      try {
+        error = JSON.parse(body)
+      } catch {
+        console.error(
+          `Backend tool submission error: status ${res.status}, non-JSON response:`,
+          body.slice(0, 300),
+        )
+        return NextResponse.json(
+          {
+            error:
+              'Something went wrong on our side while saving your tool. Please try again later or contact us.',
+          },
+          { status: 502 },
+        )
+      }
       console.error('Backend tool submission error:', error)
 
       let errorMessage =
@@ -132,8 +160,8 @@ export async function POST(request: NextRequest) {
 
       // Backend validation errors that are already user-facing — check
       // this first since it's the most specific message.
-      if (error.non_field_errors?.[0]) {
-        errorMessage = error.non_field_errors[0]
+      if (firstMessage(error.non_field_errors)) {
+        errorMessage = firstMessage(error.non_field_errors)!
       } else if (error.website_url) {
         errorMessage = 'A tool with this URL already exists in our directory.'
       } else if (error.name) {
@@ -144,8 +172,12 @@ export async function POST(request: NextRequest) {
       } else if (error.subcategory) {
         errorMessage =
           'Invalid subcategory selected. Please choose a valid subcategory.'
-      } else if (error.detail) {
-        errorMessage = error.detail
+      } else if (firstMessage(error.description)) {
+        errorMessage = firstMessage(error.description)!
+      } else if (firstMessage(error.long_description)) {
+        errorMessage = firstMessage(error.long_description)!
+      } else if (firstMessage(error.detail)) {
+        errorMessage = firstMessage(error.detail)!
       }
 
       return NextResponse.json({ error: errorMessage }, { status: res.status })
@@ -153,62 +185,75 @@ export async function POST(request: NextRequest) {
 
     const tool = await res.json()
 
-    // Notify admin
-    await resend.emails.send({
-      from: 'AI CentralHub <noreply@info.ai-centralhub.com>',
-      to: process.env.CONTACT_EMAIL!,
-      subject: `New Tool Submission: ${String(name).slice(0, 100)}`,
-      html: `
-        <h2>New Tool Submission</h2>
-        <p><strong>Submitted by:</strong> ${escapeHtml(submitterName)} (${escapeHtml(submitterEmail)})</p>
-        <p><strong>Tool ID in Django:</strong> ${escapeHtml(tool.id)}</p>
-        <hr/>
-        <p><strong>Tool Name:</strong> ${escapeHtml(name)}</p>
-        <p><strong>URL:</strong> ${escapeHtml(url)} (do not click — verify in Django admin first)</p>
-        <p><strong>URL check:</strong> ${escapeHtml(urlCheckLine)}</p>
-        <p><strong>Category:</strong> ${escapeHtml(category)} → ${escapeHtml(subcategory)}</p>
-        <p><strong>Pricing:</strong> ${escapeHtml(pricing)}</p>
-        <p><strong>App Type:</strong> ${escapeHtml(appType)}</p>
-        ${logoUrl ? `<p><strong>Logo URL:</strong> ${escapeHtml(logoUrl)}</p>` : ''}
-        <hr/>
-        <p><strong>Short Description:</strong><br/>${escapeHtml(cleanShortDescription)}</p>
-        <p><strong>Full Description:</strong><br/>${escapeMultiline(cleanLongDescription)}</p>
-        <hr/>
-        <p><em>Review in Django admin: open the tool submission, set the status (approved, on hold or rejected) and add a comment for the submitter. Approving publishes the tool automatically.</em></p>
-        ${
-          process.env.DJANGO_ADMIN_URL
-            ? `<p><a href="${process.env.DJANGO_ADMIN_URL}api/toolsubmission/?q=${encodeURIComponent(String(name))}">Open submission in Django Admin</a></p>
-        <p><a href="${process.env.DJANGO_ADMIN_URL}api/aitool/${encodeURIComponent(String(tool.id))}/change/">Open tool in Django Admin</a></p>`
-            : ''
-        }
-      `,
-    })
+    // The tool is saved at this point, so a failed email must not turn into
+    // a failed submission: the submitter would try again and hit the
+    // duplicate URL error. Log it and carry on.
+    try {
+      // Notify admin
+      await resend.emails.send({
+        from: 'AI CentralHub <noreply@info.ai-centralhub.com>',
+        to: process.env.CONTACT_EMAIL!,
+        subject: `New Tool Submission: ${String(name).slice(0, 100)}`,
+        html: `
+          <h2>New Tool Submission</h2>
+          <p><strong>Submitted by:</strong> ${escapeHtml(submitterName)} (${escapeHtml(submitterEmail)})</p>
+          <p><strong>Tool ID in Django:</strong> ${escapeHtml(tool.id)}</p>
+          <hr/>
+          <p><strong>Tool Name:</strong> ${escapeHtml(name)}</p>
+          <p><strong>URL:</strong> ${escapeHtml(url)} (do not click — verify in Django admin first)</p>
+          <p><strong>URL check:</strong> ${escapeHtml(urlCheckLine)}</p>
+          <p><strong>Category:</strong> ${escapeHtml(category)} → ${escapeHtml(subcategory)}</p>
+          <p><strong>Pricing:</strong> ${escapeHtml(pricing)}</p>
+          <p><strong>App Type:</strong> ${escapeHtml(appType)}</p>
+          ${logoUrl ? `<p><strong>Logo URL:</strong> ${escapeHtml(logoUrl)}</p>` : ''}
+          <hr/>
+          <p><strong>Short Description:</strong><br/>${escapeHtml(cleanShortDescription)}</p>
+          <p><strong>Full Description:</strong><br/>${escapeMultiline(cleanLongDescription)}</p>
+          <hr/>
+          <p><em>Review in Django admin: open the tool submission, set the status (approved, on hold or rejected) and add a comment for the submitter. Approving publishes the tool automatically.</em></p>
+          ${
+            process.env.DJANGO_ADMIN_URL
+              ? `<p><a href="${process.env.DJANGO_ADMIN_URL}api/toolsubmission/?q=${encodeURIComponent(String(name))}">Open submission in Django Admin</a></p>
+          <p><a href="${process.env.DJANGO_ADMIN_URL}api/aitool/${encodeURIComponent(String(tool.id))}/change/">Open tool in Django Admin</a></p>`
+              : ''
+          }
+        `,
+      })
 
-    // Confirm to submitter
-    await resend.emails.send({
-      from: 'AI CentralHub <noreply@info.ai-centralhub.com>',
-      to: submitterEmail,
-      subject: `We received your submission: ${String(name).slice(0, 100)}`,
-      html: `
-        <h2>Thanks for submitting ${escapeHtml(name)}!</h2>
-        <p>Hi ${escapeHtml(submitterName)},</p>
-        <p>We've received your tool submission and our team will review it within 3-5 business days.</p>
-        <p><strong>What happens next:</strong></p>
-        <ul>
-          <li>Our team reviews your submission for quality and accuracy</li>
-          <li>If approved, your tool will appear in the AI CentralHub directory</li>
-          <li>Any feedback from our team will be shown alongside your submission</li>
-        </ul>
-        <p>You can follow the status of your submission at any time on the <strong>My Submissions</strong> tab of your <a href="https://ai-centralhub.com/dashboard">dashboard</a>.</p>
-        <p>In the meantime, <a href="https://ai-centralhub.com">browse our directory</a> to discover more AI tools.</p>
-        <br/>
-        <p>The AI CentralHub Team</p>
-      `,
-    })
+      // Confirm to submitter
+      await resend.emails.send({
+        from: 'AI CentralHub <noreply@info.ai-centralhub.com>',
+        to: submitterEmail,
+        subject: `We received your submission: ${String(name).slice(0, 100)}`,
+        html: `
+          <h2>Thanks for submitting ${escapeHtml(name)}!</h2>
+          <p>Hi ${escapeHtml(submitterName)},</p>
+          <p>We've received your tool submission and our team will review it within 3-5 business days.</p>
+          <p><strong>What happens next:</strong></p>
+          <ul>
+            <li>Our team reviews your submission for quality and accuracy</li>
+            <li>If approved, your tool will appear in the AI CentralHub directory</li>
+            <li>Any feedback from our team will be shown alongside your submission</li>
+          </ul>
+          <p>You can follow the status of your submission at any time on the <strong>My Submissions</strong> tab of your <a href="https://ai-centralhub.com/dashboard">dashboard</a>.</p>
+          <p>In the meantime, <a href="https://ai-centralhub.com">browse our directory</a> to discover more AI tools.</p>
+          <br/>
+          <p>The AI CentralHub Team</p>
+        `,
+      })
+    } catch (emailError) {
+      console.error('Submit tool: tool saved but email failed:', emailError)
+    }
 
     return NextResponse.json({ success: true })
   } catch (error) {
     console.error('Submit tool error:', error)
-    return NextResponse.json({ error: 'Failed to submit' }, { status: 500 })
+    return NextResponse.json(
+      {
+        error:
+          'Something went wrong while submitting your tool. Please try again later or contact us.',
+      },
+      { status: 500 },
+    )
   }
 }
