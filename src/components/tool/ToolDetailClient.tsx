@@ -11,6 +11,8 @@ import {
   Button,
 } from '@mui/material'
 import OpenInNewIcon from '@mui/icons-material/OpenInNew'
+import CompareArrowsIcon from '@mui/icons-material/CompareArrows'
+import ArrowForwardIcon from '@mui/icons-material/ArrowForward'
 import Link from 'next/link'
 import { Tool } from '@/types/tool'
 import { Review } from '@/types/review'
@@ -27,6 +29,86 @@ interface Props {
   reviews: Review[]
   averageRating: number
   relatedTools: Tool[]
+}
+
+// Callout linking to the subcategory's comparison/guide page. Only shown for
+// subcategories whose editorial content sets `toolPageLink`.
+function GuideCallout({
+  toolName,
+  subcategoryName,
+  guide,
+}: {
+  toolName: string
+  subcategoryName?: string
+  guide: TaxonomyLink
+}) {
+  return (
+    <Box
+      sx={{
+        display: 'flex',
+        flexDirection: { xs: 'column', sm: 'row' },
+        alignItems: { xs: 'flex-start', sm: 'center' },
+        gap: 2.5,
+        p: 3,
+        borderRadius: '16px',
+        background: 'rgba(14,116,144,0.06)',
+        border: '1px solid rgba(14,116,144,0.25)',
+      }}>
+      <Box
+        aria-hidden
+        sx={{
+          flexShrink: 0,
+          width: 48,
+          height: 48,
+          borderRadius: '12px',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          color: '#fff',
+          background: (theme) => theme.customColors.lightAccent,
+        }}>
+        <CompareArrowsIcon />
+      </Box>
+      <Box sx={{ flexGrow: 1 }}>
+        <Typography
+          variant="subtitle1"
+          component="p"
+          sx={{
+            fontWeight: 700,
+            color: (theme) => theme.customColors.lightText,
+          }}>
+          {guide.name}
+        </Typography>
+        <Typography
+          variant="body2"
+          sx={{
+            color: (theme) => theme.customColors.lightTextSecondary,
+            mt: 0.25,
+          }}>
+          See how {toolName} compares with other{' '}
+          {subcategoryName ?? 'similar'} tools.
+        </Typography>
+      </Box>
+      <Button
+        component={Link}
+        href={guide.href}
+        variant="outlined"
+        endIcon={<ArrowForwardIcon />}
+        sx={{
+          flexShrink: 0,
+          fontWeight: 700,
+          borderRadius: '10px',
+          color: (theme) => theme.customColors.lightAccent,
+          borderColor: (theme) => theme.customColors.lightAccent,
+          '&:hover': {
+            borderColor: (theme) => theme.customColors.lightAccent,
+            background: 'rgba(14,116,144,0.08)',
+          },
+        }}>
+        Compare tools
+      </Button>
+    </Box>
+  )
 }
 
 // Category/subcategory value in the Tool Details box: a link to its listing
@@ -92,6 +174,14 @@ export default function ToolDetailClient({
                     allowLinks={false}
                   />
                 </Box>
+              )}
+
+              {taxonomy.guide && (
+                <GuideCallout
+                  toolName={tool.name}
+                  subcategoryName={taxonomy.subcategory?.name}
+                  guide={taxonomy.guide}
+                />
               )}
 
               <Divider

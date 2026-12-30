@@ -14,7 +14,11 @@ import {
 import ArrowBackIcon from '@mui/icons-material/ArrowBack'
 import ToolsGrid from './ToolsGrid'
 import ToolIndex from './ToolIndex'
-import { ListingIntro, ListingGuide } from './ListingContent'
+import {
+  ListingIntro,
+  ListingComparisonTable,
+  ListingGuide,
+} from './ListingContent'
 import type { ListingContent } from '@/content/listingContent'
 import ToolGridSkeleton from '@/components/skeletons/ToolGridSkeleton'
 import { activeChipSx, inactiveChipSx, paginationSx } from './listingStyles'
@@ -169,6 +173,8 @@ export default function SubcategoryPageClient({
             />
           </Stack>
         )}
+
+        <ListingComparisonTable content={content} />
 
         <ListingGuide content={content} />
 
