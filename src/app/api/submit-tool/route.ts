@@ -4,6 +4,11 @@ import { authenticatedFetch } from '@/lib/backendAuth'
 import { auth } from '@/auth'
 import { checkToolUrl } from '@/lib/urlCheck'
 import {
+  hasReachedDailyLimit,
+  isBlockedSubmitter,
+  MAX_SUBMISSIONS_PER_DAY,
+} from '@/lib/submissionLimit'
+import {
   toPlainShortDescription,
   validateDescriptions,
 } from '@/lib/descriptionRules'
@@ -73,6 +78,16 @@ export async function POST(request: NextRequest) {
       )
     }
 
+    if (isBlockedSubmitter(submitterEmail)) {
+      return NextResponse.json(
+        {
+          error:
+            'This account can no longer submit tools. Contact us if you think this is a mistake.',
+        },
+        { status: 403 },
+      )
+    }
+
     if (
       !name ||
       !url ||
@@ -126,6 +141,17 @@ export async function POST(request: NextRequest) {
       )
     }
     const resend = new Resend(resendApiKey)
+
+    // Checked right before saving, so several quick submissions in a row are
+    // counted as accurately as possible.
+    if (await hasReachedDailyLimit()) {
+      return NextResponse.json(
+        {
+          error: `You can submit up to ${MAX_SUBMISSIONS_PER_DAY} tools per 24 hours. Please try again later.`,
+        },
+        { status: 429 },
+      )
+    }
 
     // Submit to backend — creates tool with is_active=false pending review
     const res = await authenticatedFetch('/api/tools/', {
