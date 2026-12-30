@@ -7,6 +7,7 @@ import { IconButton, Tooltip } from '@mui/material'
 import FavoriteIcon from '@mui/icons-material/Favorite'
 import FavoriteBorderIcon from '@mui/icons-material/FavoriteBorder'
 import { useFavorites } from '@/context/FavoritesContext'
+import { loginUrlForCurrentPage } from '@/lib/loginRedirect'
 
 interface Props {
   toolId: number
@@ -34,7 +35,8 @@ export default function FavoriteButton({ toolId, size = 'medium' }: Props) {
     e.stopPropagation()
 
     if (status !== 'authenticated') {
-      router.push('/login')
+      // Come back to this page after logging in, not the homepage
+      router.push(loginUrlForCurrentPage())
       return
     }
 

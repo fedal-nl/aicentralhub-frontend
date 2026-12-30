@@ -59,7 +59,7 @@ export default function ToolReviews({
     if (!userRating || !title || !body) return
 
     if (status !== 'authenticated') {
-      router.push('/login')
+      router.push(`/login?callbackUrl=${encodeURIComponent(pathname)}`)
       return
     }
 
