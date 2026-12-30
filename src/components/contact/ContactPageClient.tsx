@@ -1,7 +1,8 @@
 'use client'
 
-import { Suspense, useCallback, useEffect, useState } from 'react'
+import { Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
+import { Turnstile, type TurnstileInstance } from '@marsidev/react-turnstile'
 import {
   Box,
   Container,
@@ -44,6 +45,8 @@ const REPORT_LISTING_REASON = 'Report a Listing or Review'
 const REPORT_LISTING_PARAM = 'report-listing'
 const SLUG_PATTERN = /^[a-z0-9-]+$/
 const SITE_URL = 'https://ai-centralhub.com'
+
+const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? ''
 
 const contactReasons = [
   NEW_TOOL_REASON,
@@ -104,6 +107,10 @@ export default function ContactPageClient({
   const [submitted, setSubmitted] = useState(false)
   const [sending, setSending] = useState(false)
   const [error, setError] = useState('')
+  // Honeypot: hidden from people, so only bots fill it in.
+  const [website, setWebsite] = useState('')
+  const [turnstileToken, setTurnstileToken] = useState('')
+  const turnstileRef = useRef<TurnstileInstance | null>(null)
 
   const handleReportPrefill = useCallback((toolSlug: string | null) => {
     setReason(REPORT_LISTING_REASON)
@@ -118,7 +125,12 @@ export default function ContactPageClient({
 
   const isNewToolReason = reason === NEW_TOOL_REASON
   const isFormValid =
-    name && isValidEmail(email) && reason && !isNewToolReason && message
+    name &&
+    isValidEmail(email) &&
+    reason &&
+    !isNewToolReason &&
+    message &&
+    turnstileToken
 
   const faqs = [
     {
@@ -173,6 +185,8 @@ export default function ContactPageClient({
           company,
           reason,
           message,
+          website,
+          turnstileToken,
         }),
       })
 
@@ -180,6 +194,9 @@ export default function ContactPageClient({
       setSubmitted(true)
     } catch {
       setError('Something went wrong. Please try again or email us directly.')
+      // A Turnstile token can only be used once, so get a fresh one.
+      setTurnstileToken('')
+      turnstileRef.current?.reset()
     } finally {
       setSending(false)
     }
@@ -573,6 +590,49 @@ export default function ContactPageClient({
                         rows={6}
                         sx={textFieldSx}
                       />
+
+                      {/* Honeypot: off-screen and skipped by keyboard and
+                          screen readers, so only bots fill it in. */}
+                      <Box
+                        aria-hidden="true"
+                        sx={{
+                          position: 'absolute',
+                          left: '-10000px',
+                          width: '1px',
+                          height: '1px',
+                          overflow: 'hidden',
+                        }}>
+                        <label htmlFor="contact-website">Website</label>
+                        <input
+                          id="contact-website"
+                          name="website"
+                          type="text"
+                          tabIndex={-1}
+                          autoComplete="off"
+                          value={website}
+                          onChange={(e) => setWebsite(e.target.value)}
+                        />
+                      </Box>
+
+                      {TURNSTILE_SITE_KEY ? (
+                        <Turnstile
+                          ref={turnstileRef}
+                          siteKey={TURNSTILE_SITE_KEY}
+                          options={{ theme: 'light' }}
+                          onSuccess={(token) => setTurnstileToken(token)}
+                          onExpire={() => setTurnstileToken('')}
+                          onError={() => setTurnstileToken('')}
+                        />
+                      ) : (
+                        <Typography
+                          variant="body2"
+                          sx={{
+                            color: (theme) => theme.customColors.lightError,
+                          }}>
+                          The contact form is temporarily unavailable. Please
+                          try again later.
+                        </Typography>
+                      )}
 
                       <Button
                         onClick={handleSubmit}
