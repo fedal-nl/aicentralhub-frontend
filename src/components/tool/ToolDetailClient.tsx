@@ -14,6 +14,7 @@ import OpenInNewIcon from '@mui/icons-material/OpenInNew'
 import CompareArrowsIcon from '@mui/icons-material/CompareArrows'
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { Tool } from '@/types/tool'
 import { Review } from '@/types/review'
 import ToolReviews from './ToolReviews'
@@ -146,6 +147,8 @@ export default function ToolDetailClient({
   averageRating,
   relatedTools,
 }: Props) {
+  const router = useRouter()
+
   return (
     <Box
       sx={{
@@ -367,14 +370,28 @@ export default function ToolDetailClient({
                     Terms of Use
                   </Link>{' '}
                   ·{' '}
-                  {/* nofollow: the query string makes a new URL per tool
-                      that crawlers don't need to fetch. */}
-                  <Link
-                    href={`/contact?reason=report-listing&tool=${encodeURIComponent(tool.slug)}`}
-                    rel="nofollow"
-                    style={{ color: '#0E7490' }}>
+                  {/* A button, not a link: each tool's prefilled contact URL
+                      (?reason=…&tool=<slug>) is a separate page to crawlers,
+                      and they fetched thousands of them despite nofollow. */}
+                  <Box
+                    component="button"
+                    type="button"
+                    onClick={() =>
+                      router.push(
+                        `/contact?reason=report-listing&tool=${encodeURIComponent(tool.slug)}`,
+                      )
+                    }
+                    sx={{
+                      p: 0,
+                      border: 0,
+                      background: 'none',
+                      font: 'inherit',
+                      color: '#0E7490',
+                      cursor: 'pointer',
+                      '&:hover': { textDecoration: 'underline' },
+                    }}>
                     Report this listing
-                  </Link>
+                  </Box>
                 </Typography>
               </Stack>
             </Box>

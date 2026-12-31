@@ -162,7 +162,7 @@ async function getToolsPageWithRetry(page: number) {
   }
 }
 
-export async function getAllTools(): Promise<Tool[]> {
+async function fetchAllTools(): Promise<Tool[]> {
   const firstPage = await getToolsPageWithRetry(1)
   const effectivePageSize = firstPage.results.length
   const bySlug = new Map<string, Tool>(
@@ -193,6 +193,36 @@ export async function getAllTools(): Promise<Tool[]> {
   }
 
   return Array.from(bySlug.values())
+}
+
+// The full list is used on every tool page (related tools), every listing
+// page (A–Z index), the slug gate and the sitemap. Rebuilding it means
+// reading and parsing ~108 cached pages (~5,000 tools) each time, which on a
+// cold cache after a deploy kept the server at 100% CPU while crawlers hit
+// tool pages. So keep one shared copy per server process for 5 minutes, and
+// let concurrent callers wait on the same in-flight fetch.
+//
+// Freshness is unchanged in practice: the underlying page fetches are cached
+// for an hour anyway (getTools' revalidate). A failed fetch is not kept, so
+// the next call retries.
+const ALL_TOOLS_TTL_MS = 300_000 // 5 min
+let allToolsPromise: Promise<Tool[]> | null = null
+let allToolsExpiresAt = 0
+
+export function getAllTools(): Promise<Tool[]> {
+  if (allToolsPromise && allToolsExpiresAt > Date.now()) {
+    return allToolsPromise
+  }
+  allToolsExpiresAt = Date.now() + ALL_TOOLS_TTL_MS
+  const pending = fetchAllTools().catch((err) => {
+    if (allToolsPromise === pending) {
+      allToolsPromise = null
+      allToolsExpiresAt = 0
+    }
+    throw err
+  })
+  allToolsPromise = pending
+  return pending
 }
 
 // ─── Tool index (A–Z link lists) ─────────────────────────────────────────────

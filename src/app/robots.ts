@@ -10,6 +10,10 @@ export default function robots(): MetadataRoute.Robots {
           '/dashboard',
           '/api/',
           '/submit-tool/success',
+          // "Report this listing" prefills the contact form with
+          // ?reason=…&tool=<slug>, a separate URL per tool. Crawlers fetched
+          // thousands of them; the plain /contact page stays crawlable.
+          '/contact?',
           '/*?*search=',
           '/*?*sort=',
           '/*?*ordering=',
