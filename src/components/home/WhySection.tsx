@@ -45,8 +45,6 @@ export default function WhySection({ toolCountLabel }: WhySectionProps) {
         background: (theme) => theme.customColors.lightBg,
         borderTop: (theme) =>
           `1px solid ${theme.customColors.lightBorderSubtle}`,
-        borderBottom: (theme) =>
-          `1px solid ${theme.customColors.lightBorderSubtle}`,
       }}>
       <Container maxWidth="xl">
         <Stack

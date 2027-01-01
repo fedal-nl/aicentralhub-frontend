@@ -23,7 +23,7 @@ export default function RecentTools({ tools }: RecentToolsProps) {
     <Box
       sx={{
         py: 10,
-        background: (theme) => theme.customColors.lightBg,
+        background: (theme) => theme.customColors.lightBgAlt,
         borderTop: (theme) =>
           `1px solid ${theme.customColors.lightBorderSubtle}`,
       }}>
@@ -95,7 +95,7 @@ export default function RecentTools({ tools }: RecentToolsProps) {
         ) : (
           <Box
             sx={{
-              background: (theme) => theme.customColors.lightBgAlt,
+              background: (theme) => theme.customColors.lightBg,
               border: (theme) =>
                 `1px solid ${theme.customColors.lightBorderSubtle}`,
               borderRadius: '16px',
