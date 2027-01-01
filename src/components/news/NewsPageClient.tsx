@@ -19,6 +19,7 @@ import OpenInNewIcon from '@mui/icons-material/OpenInNew'
 import GridViewIcon from '@mui/icons-material/GridView'
 import ViewListIcon from '@mui/icons-material/ViewList'
 import { NewsArticle } from '@/types/news'
+import { SOURCE_COLORS, formatNewsDate } from '@/lib/newsDisplay'
 import { addUtmParams } from '@/lib/utm'
 
 interface Props {
@@ -27,17 +28,6 @@ interface Props {
 
 const INITIAL_COUNT = 24
 const LOAD_MORE_COUNT = 24
-
-// Darker brand shades so the source name passes 4.5:1 on white (WCAG AA).
-// Originals: techcrunch #00a2ff, the-verge #FF6B35, mit #00B894, decoder #ca7b0e
-const SOURCE_COLORS: Record<string, string> = {
-  techcrunch: '#0070B8',
-  venturebeat: '#7B2FFF',
-  'the-verge': '#C2410C',
-  'mit-tech-review': '#047857',
-  'the-decoder': '#A05A00',
-  'ars-technica-ai': '#8a427d',
-}
 
 const SOURCE_FAVICONS: Record<string, string> = {
   techcrunch: 'https://www.google.com/s2/favicons?domain=techcrunch.com&sz=32',
@@ -73,22 +63,6 @@ const SOURCE_FULL_NAMES: Record<string, string> = {
 function joinNames(names: string[]): string {
   if (names.length <= 1) return names.join('')
   return `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`
-}
-
-// Fixed timezone so the server (UTC) and the visitor's browser format the
-// same date. Without it, articles published near midnight render a different
-// day on each side, causing a hydration mismatch (React error #418).
-function formatDate(dateStr: string): string {
-  try {
-    return new Date(dateStr).toLocaleDateString('en-GB', {
-      day: 'numeric',
-      month: 'short',
-      year: 'numeric',
-      timeZone: 'UTC',
-    })
-  } catch {
-    return dateStr
-  }
 }
 
 function SourceLabel({
@@ -381,7 +355,7 @@ export default function NewsPageClient({ articles }: Props) {
                               color: (theme) =>
                                 theme.customColors.lightTextSecondary,
                             }}>
-                            {formatDate(article.pubDate)}
+                            {formatNewsDate(article.pubDate)}
                           </Typography>
                         </Stack>
 
@@ -551,7 +525,7 @@ export default function NewsPageClient({ articles }: Props) {
                             color: (theme) =>
                               theme.customColors.lightTextSecondary,
                           }}>
-                          {formatDate(article.pubDate)}
+                          {formatNewsDate(article.pubDate)}
                           {article.author && ` · ${article.author}`}
                         </Typography>
                       </Stack>

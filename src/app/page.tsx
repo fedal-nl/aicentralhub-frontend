@@ -1,5 +1,6 @@
 import { getTotalToolCount, formatToolCount } from '@/lib/toolCount'
 import { getTools, getCategories } from '@/lib/api'
+import { getNewsArticles, pickHeadlines } from '@/lib/news'
 import HeroSection from '@/components/home/HeroSection'
 import FeaturedTools from '@/components/home/FeaturedTools'
 import WhySection from '@/components/home/WhySection'
@@ -23,8 +24,11 @@ export const revalidate = 300
 
 const RECENT_TOOLS_REVALIDATE = 300
 
+const NEWS_COUNT = 6
+const NEWS_MAX_PER_SOURCE = 2
+
 export default async function HomePage() {
-  const [count, featured, recent, categories] = await Promise.all([
+  const [count, featured, recent, categories, news] = await Promise.all([
     getTotalToolCount(),
     getTools({ featured: true, page_size: 12 })
       .then((d) => d.results)
@@ -36,6 +40,7 @@ export default async function HomePage() {
       .then((d) => d.results)
       .catch(() => null),
     getCategories().catch(() => null),
+    getNewsArticles(),
   ])
   const toolCountLabel = formatToolCount(count)
 
@@ -45,7 +50,10 @@ export default async function HomePage() {
       <HeroSection toolCountLabel={toolCountLabel} />
       <FeaturedTools tools={featured} />
       <CategoriesGrid categories={categories} />
-      <RecentTools tools={recent} />
+      <RecentTools
+        tools={recent}
+        news={pickHeadlines(news, NEWS_COUNT, NEWS_MAX_PER_SOURCE)}
+      />
       <WhySection toolCountLabel={toolCountLabel} />
       <NewsletterSection />
     </>

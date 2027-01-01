@@ -9,6 +9,12 @@ export interface NewsArticle {
   sourceName: string
 }
 
+// The fields the homepage news column needs
+export type NewsHeadline = Pick<
+  NewsArticle,
+  'title' | 'link' | 'pubDate' | 'source' | 'sourceName'
+>
+
 export interface NewsSource {
   slug: string
   name: string
