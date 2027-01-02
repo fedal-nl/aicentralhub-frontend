@@ -5,13 +5,20 @@ import { parseRssXml } from '@/lib/parseRss'
 const BASE_URL = process.env.BACKEND_URL ?? 'https://api.fedal.xyz'
 const API_KEY = process.env.API_KEY ?? ''
 
-const NEWS_SOURCES = [
+interface NewsSourceConfig {
+  slug: string
+  name: string
+  // true = the feed only contains AI news, so its articles aren't filtered
+  aiFeed?: boolean
+}
+
+const NEWS_SOURCES: NewsSourceConfig[] = [
   { slug: 'techcrunch-feed', name: 'TechCrunch' },
   { slug: 'venturebeat-feed', name: 'VentureBeat' },
   { slug: 'theverge-feed', name: 'The Verge' },
   { slug: 'technologyreview', name: 'MIT Tech Review' },
-  { slug: 'the-decoder-feed', name: 'The Decoder' },
-  { slug: 'arstechnica-ai-feed', name: 'Ars Technica AI' },
+  { slug: 'the-decoder-feed', name: 'The Decoder', aiFeed: true },
+  { slug: 'arstechnica-ai-feed', name: 'Ars Technica AI', aiFeed: true },
 ]
 
 // How many days back to look for a scrape. Matches the 7-day article filter
@@ -20,16 +27,28 @@ const NEWS_SOURCES = [
 // looked back 3 days).
 const MAX_LOOKBACK_DAYS = 7
 
+// Words that mark an article as AI news. Whole words only, so "ai" doesn't
+// match inside words like "said" or "chair".
+const AI_TERMS =
+  /\b(ai|a\.i|agi|artificial intelligence|machine learning|neural networks?|llms?|large language models?|chatbots?|deepfakes?|openai|chatgpt|gpt-\d[\w.]*|anthropic|claude|gemini|deepmind|copilot|grok|xai|mistral|deepseek|qwen|midjourney|perplexity|hugging face)\b/i
+
+// TechCrunch, The Verge, MIT Tech Review and VentureBeat send all their
+// stories, not only AI. Checks the title and the source's own categories, not
+// the description: many unrelated stories mention AI there in passing.
+function isAiArticle(article: NewsArticle): boolean {
+  return (
+    AI_TERMS.test(article.title) ||
+    article.categories.some((category) => AI_TERMS.test(category))
+  )
+}
+
 const getDateString = (daysAgo: number = 0): string => {
   const date = new Date()
   date.setDate(date.getDate() - daysAgo)
   return date.toISOString().split('T')[0]
 }
 
-async function fetchSource(source: {
-  slug: string
-  name: string
-}): Promise<NewsArticle[]> {
+async function fetchSource(source: NewsSourceConfig): Promise<NewsArticle[]> {
   let serverError = false
 
   // Try today, then each previous day up to MAX_LOOKBACK_DAYS;
@@ -46,7 +65,8 @@ async function fetchSource(source: {
     )
     if (res.ok) {
       const data = await res.json()
-      return parseRssXml(data.content, source.name)
+      const articles = parseRssXml(data.content, source.name)
+      return source.aiFeed ? articles : articles.filter(isAiArticle)
     }
     if (res.status >= 500) serverError = true
   }
@@ -84,7 +104,7 @@ async function fetchNewsArticles(): Promise<NewsArticle[]> {
 // 8 requests per source each time.
 const getCachedNewsArticles = unstable_cache(
   fetchNewsArticles,
-  ['news-articles'],
+  ['news-articles-ai'],
   { revalidate: 3600 },
 )
 

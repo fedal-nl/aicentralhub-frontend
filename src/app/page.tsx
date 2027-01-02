@@ -24,8 +24,8 @@ export const revalidate = 300
 
 const RECENT_TOOLS_REVALIDATE = 300
 
-const NEWS_COUNT = 6
-const NEWS_MAX_PER_SOURCE = 2
+const NEWS_COUNT = 10
+const NEWS_MAX_PER_SOURCE = 3
 
 export default async function HomePage() {
   const [count, featured, recent, categories, news] = await Promise.all([
